@@ -50,7 +50,7 @@ describe('RegisterUserUseCase.execute', () => {
     vi.clearAllMocks();
   });
 
-  it('Lanza ValidationException y corta el flujo si el input es inválido', async () => {
+  it('throws ValidationException when input is invalid', async () => {
     const { useCase, userRepository } = setup();
 
     await expect(
@@ -60,7 +60,7 @@ describe('RegisterUserUseCase.execute', () => {
     expect(userRepository.findByEmail).not.toHaveBeenCalled();
   });
 
-  it('Lanza AppException antes de hashear la contraseña si el correo ya existe', async () => {
+  it('throws AppException before hashing password when email already registered', async () => {
     const { useCase, genSaltSpy, userRepository } = setup({
       existingUser: { id: 'existing-id', email: validInput.email },
     });
@@ -76,7 +76,7 @@ describe('RegisterUserUseCase.execute', () => {
   });
 });
 
-it('Hashea la contraseña y guarda el nuevo usuario con valores iniciales por defecto', async () => {
+it('hashes password and persist the new user with default values', async () => {
   const { useCase, userRepository } = setup();
 
   await useCase.execute(validInput);

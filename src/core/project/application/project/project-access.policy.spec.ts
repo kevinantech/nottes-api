@@ -16,7 +16,7 @@ const canCases: Array<[MemberRole | null, ProjectPermission, boolean]> = [
   [MemberRole.OWNER, ProjectPermission.MEMBER_UPDATE_ROLE, true],
 
   // ADMIN
-  [MemberRole.ADMIN, ProjectPermission.PROJECT_UPDATE, true],
+  [MemberRole.ADMIN, ProjectPermission.PROJECT_UPDATE, false],
   [MemberRole.ADMIN, ProjectPermission.PROJECT_DELETE, false],
   [MemberRole.ADMIN, ProjectPermission.PROJECT_LEAVE, true],
   [MemberRole.ADMIN, ProjectPermission.MEMBER_ADD, true],

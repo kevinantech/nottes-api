@@ -5,13 +5,13 @@ import {
   ValidationException,
 } from '../../../../shared/domain/exception';
 import { IUnitOfWork } from '../../../../shared/domain/unit-of-work.interface';
-import { MAX_OWNED_PROJECTS } from '../../../../user/domain/user.constants';
+import { MAX_MEMBERSHIP_PER_USER } from '../../../../user/domain/user.constants';
 import { IUserRepository } from '../../../../user/domain/user.repository.interface';
 import { Member } from '../../../domain/member/member.factory';
-import { IProjectMemberRepository } from '../../../domain/member/member.repository.interface';
+import { IMemberRepository } from '../../../domain/member/member.repository.interface';
 import { IProjectResponse } from '../../../domain/project/project.entity';
 import { ProjectMapper } from '../project.mapper';
-import { IProjectRepository } from '../../../domain/project/project.repository';
+import { IProjectRepository } from '../../../domain/project/project.repository.interface';
 import Project from '../../../domain/project/project.factory';
 import {
   CreateProjectInput,
@@ -19,16 +19,24 @@ import {
 } from './create-project.schema';
 
 @Injectable()
-export class CreateProjectService {
+export class CreateProjectUseCase {
   constructor(
     @Inject('IUserRepository') private readonly userRepository: IUserRepository,
     @Inject('IProjectRepository')
     private readonly projectRepository: IProjectRepository,
-    @Inject('IProjectMemberRepository')
-    private readonly memberRepository: IProjectMemberRepository,
+    @Inject('IMemberRepository')
+    private readonly memberRepository: IMemberRepository,
     @Inject('IUnitOfWork') private readonly unitOfWork: IUnitOfWork,
   ) {}
 
+  /**
+   * Permite crear un nuevo proyecto y asignar al usuario como propietario del mismo.
+   *
+   * 1. Verifica que el usuario no haya alcanzado el límite de proyectos permitidos.
+   * @param raw
+   * @param ownerId
+   * @returns
+   */
   async execute(
     raw: CreateProjectInput,
     ownerId: string,
@@ -38,9 +46,9 @@ export class CreateProjectService {
 
     const newProject = await this.unitOfWork.run(async (tx) => {
       // Evita que peticiones concurrentes permitan superar el límite de proyectos de un usuario
-      const slotReserved = await this.userRepository.reserveOwnedProjectSlot(
+      const slotReserved = await this.userRepository.reserveMembershipSlot(
         ownerId,
-        MAX_OWNED_PROJECTS,
+        MAX_MEMBERSHIP_PER_USER,
         tx,
       );
 
@@ -55,6 +63,7 @@ export class CreateProjectService {
         input.description,
         ownerId,
       );
+
       const owner = Member.createOwner(project.id, ownerId);
 
       const savedProject = await this.projectRepository.save(project, tx);

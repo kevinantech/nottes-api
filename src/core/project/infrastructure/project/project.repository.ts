@@ -5,7 +5,7 @@ import { IProject } from '../../domain/project/project.entity';
 import {
   IProjectRepository,
   UpdateProjectPayload,
-} from '../../domain/project/project.repository';
+} from '../../domain/project/project.repository.interface';
 import { ProjectModel } from './project.model';
 
 @Injectable()
@@ -63,12 +63,13 @@ export class ProjectRepository implements IProjectRepository {
     return result.toObject();
   }
 
-  async updateById(
+  updateByIdAndOwnerId(
     id: string,
+    ownerId: string,
     payload: UpdateProjectPayload,
   ): Promise<IProject | null> {
-    return await ProjectModel.findOneAndUpdate(
-      { id },
+    return ProjectModel.findOneAndUpdate(
+      { id, ownerId },
       { ...payload },
       { new: true },
     )

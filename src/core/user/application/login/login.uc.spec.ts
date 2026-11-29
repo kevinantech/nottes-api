@@ -63,7 +63,7 @@ describe('LoginUserUseCase.execute', () => {
     process.env.JWT_SECRET = 'test-jwt-secret';
   });
 
-  it('Lanza ValidationException y corta el flujo si el input es inválido', async () => {
+  it('throws ValidationException when input is invalid', async () => {
     const { useCase, userRepository } = setup();
 
     await expect(
@@ -73,7 +73,7 @@ describe('LoginUserUseCase.execute', () => {
     expect(userRepository.findByEmail).not.toHaveBeenCalled();
   });
 
-  it('Lanza AppException sin comparar contraseña si el correo no existe', async () => {
+  it('throws AppException without comparing password when email is not registered', async () => {
     const { useCase, userRepository, compareSpy, signSpy } = setup({
       user: null,
     });
@@ -88,7 +88,7 @@ describe('LoginUserUseCase.execute', () => {
     expect(signSpy).not.toHaveBeenCalled();
   });
 
-  it('Lanza AppException sin firmar JWT si la contraseña no coincide', async () => {
+  it('throws AppException without signing JWT when password does not match', async () => {
     const { useCase, userRepository, compareSpy, signSpy } = setup();
     const invalidPassword = 'OtraClave123';
 
@@ -109,7 +109,7 @@ describe('LoginUserUseCase.execute', () => {
     { role: UserRole.USER, expiresIn: '60d' },
     { role: UserRole.ADMIN, expiresIn: '8h' },
   ])(
-    'Firma el token con expiración de $expiresIn para el rol $role',
+    'sign JWT with $expiresIn expiration for $role role',
     async ({ role, expiresIn }) => {
       const user = makeUser({ role });
       const { useCase, userRepository, signSpy } = setup({

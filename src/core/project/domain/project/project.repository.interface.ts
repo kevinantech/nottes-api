@@ -44,8 +44,9 @@ export interface IProjectRepository {
 
   save(project: IProject, tx: TransactionContext): Promise<IProject>;
 
-  updateById(
+  updateByIdAndOwnerId(
     id: string,
+    ownerId: string,
     payload: UpdateProjectPayload,
   ): Promise<IProject | null>;
 }

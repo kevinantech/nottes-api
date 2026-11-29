@@ -21,7 +21,6 @@ const ROLE_PERMISSIONS: Record<MemberRole, ReadonlySet<ProjectPermission>> = {
     ProjectPermission.MEMBER_UPDATE_ROLE,
   ]),
   [MemberRole.ADMIN]: new Set([
-    ProjectPermission.PROJECT_UPDATE,
     ProjectPermission.PROJECT_LEAVE,
     ProjectPermission.MEMBER_ADD,
     ProjectPermission.MEMBER_REMOVE,

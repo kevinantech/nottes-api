@@ -3,6 +3,7 @@ type Project {
   title: String!
   description: String!
   createdAt: String!
+  memberCount: Int!
   owner: User!
 }
 

@@ -5,9 +5,14 @@ import {
   typeDef as userTypeDef,
 } from '../core/user/infrastructure/graphql';
 
+import {
+  resolver as projectResolver,
+  typeDef as projectTypeDef,
+} from '../core/project/infrastructure/project/graphql';
+
 const schema = makeExecutableSchema({
-  resolvers: [userResolver],
-  typeDefs: [userTypeDef],
+  resolvers: [userResolver, projectResolver],
+  typeDefs: [userTypeDef, projectTypeDef],
 });
 
 export default schema;

@@ -9,6 +9,8 @@ export class ProjectMapper {
       id: entity.id,
       title: entity.title,
       description: entity.description,
+      ownerId: entity.ownerId,
+      memberCount: entity.memberCount,
       createdAt: entity.createdAt.toISOString(),
     };
   }
