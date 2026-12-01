@@ -1,1 +1,1 @@
-export const MAX_MEMBERS_PER_PROJECT = 20;
+export const MAX_MEMBER_PER_PROJECT = 20;

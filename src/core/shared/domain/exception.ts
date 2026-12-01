@@ -1,11 +1,12 @@
-import { z } from 'zod';
-
 export interface ErrorResponse {
   message: string;
   code: string;
   errors?: FieldError[];
 }
 
+/**
+ * @default statusCode 400
+ */
 export class AppException extends Error {
   constructor(
     message: string,
@@ -31,25 +32,13 @@ type ValidationExceptionOptions = {
 
 export class ValidationException extends AppException {
   constructor(
-    public readonly errors: FieldError[],
-    options?: ValidationExceptionOptions,
+    public readonly issues: FieldError[],
+    options: ValidationExceptionOptions = {},
   ) {
-    super('Datos inválidos', 400, 'VALIDATION_ERROR');
-  }
-
-  static fromZod(
-    error: z.ZodError,
-    options?: ValidationExceptionOptions,
-  ): ValidationException {
-    const errors = error.issues.map((issue) => ({
-      field: issue.path.join('.'),
-      message: issue.message,
-    }));
-
-    return new ValidationException(errors, options);
+    super(options.message ?? 'Datos inválidos', 400, 'VALIDATION_ERROR');
   }
 
   toResponse(): ErrorResponse {
-    return { ...super.toResponse(), errors: this.errors };
+    return { ...super.toResponse(), errors: this.issues };
   }
 }

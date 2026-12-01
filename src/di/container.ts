@@ -4,10 +4,12 @@ import { ProjectRepository } from '../core/project/infrastructure/project/projec
 import { MemberRepository } from '../core/project/infrastructure/member/member.repository';
 import { ProjectAccessService } from '../core/project/application/project/project-access.service';
 import { MongoUnitOfWork } from '../core/shared/infrastructure/mongo-unit-of-work';
+import { TaskRepository } from '../core/project/infrastructure/task/task.repository';
 
 container.registerSingleton('IUserRepository', UserRepository);
 container.registerSingleton('IProjectRepository', ProjectRepository);
 container.registerSingleton('IMemberRepository', MemberRepository);
+container.registerSingleton('ITaskRepository', TaskRepository);
 container.registerSingleton('ProjectAccessService', ProjectAccessService);
 container.registerSingleton('IUnitOfWork', MongoUnitOfWork);
 

@@ -11,6 +11,7 @@ const canCases: Array<[MemberRole | null, ProjectPermission, boolean]> = [
   [MemberRole.OWNER, ProjectPermission.PROJECT_UPDATE, true],
   [MemberRole.OWNER, ProjectPermission.PROJECT_DELETE, true],
   [MemberRole.OWNER, ProjectPermission.PROJECT_LEAVE, false],
+  [MemberRole.OWNER, ProjectPermission.TASK_CREATE, true],
   [MemberRole.OWNER, ProjectPermission.MEMBER_ADD, true],
   [MemberRole.OWNER, ProjectPermission.MEMBER_REMOVE, true],
   [MemberRole.OWNER, ProjectPermission.MEMBER_UPDATE_ROLE, true],
@@ -19,6 +20,7 @@ const canCases: Array<[MemberRole | null, ProjectPermission, boolean]> = [
   [MemberRole.ADMIN, ProjectPermission.PROJECT_UPDATE, false],
   [MemberRole.ADMIN, ProjectPermission.PROJECT_DELETE, false],
   [MemberRole.ADMIN, ProjectPermission.PROJECT_LEAVE, true],
+  [MemberRole.ADMIN, ProjectPermission.TASK_CREATE, true],
   [MemberRole.ADMIN, ProjectPermission.MEMBER_ADD, true],
   [MemberRole.ADMIN, ProjectPermission.MEMBER_REMOVE, true],
   [MemberRole.ADMIN, ProjectPermission.MEMBER_UPDATE_ROLE, true],
@@ -27,6 +29,7 @@ const canCases: Array<[MemberRole | null, ProjectPermission, boolean]> = [
   [MemberRole.MEMBER, ProjectPermission.PROJECT_UPDATE, false],
   [MemberRole.MEMBER, ProjectPermission.PROJECT_DELETE, false],
   [MemberRole.MEMBER, ProjectPermission.PROJECT_LEAVE, true],
+  [MemberRole.MEMBER, ProjectPermission.TASK_CREATE, true],
   [MemberRole.MEMBER, ProjectPermission.MEMBER_ADD, false],
   [MemberRole.MEMBER, ProjectPermission.MEMBER_REMOVE, false],
   [MemberRole.MEMBER, ProjectPermission.MEMBER_UPDATE_ROLE, false],
@@ -35,6 +38,7 @@ const canCases: Array<[MemberRole | null, ProjectPermission, boolean]> = [
   [MemberRole.VIEWER, ProjectPermission.PROJECT_UPDATE, false],
   [MemberRole.VIEWER, ProjectPermission.PROJECT_DELETE, false],
   [MemberRole.VIEWER, ProjectPermission.PROJECT_LEAVE, true],
+  [MemberRole.VIEWER, ProjectPermission.TASK_CREATE, false],
   [MemberRole.VIEWER, ProjectPermission.MEMBER_ADD, false],
   [MemberRole.VIEWER, ProjectPermission.MEMBER_REMOVE, false],
   [MemberRole.VIEWER, ProjectPermission.MEMBER_UPDATE_ROLE, false],
@@ -43,9 +47,18 @@ const canCases: Array<[MemberRole | null, ProjectPermission, boolean]> = [
   [null, ProjectPermission.PROJECT_UPDATE, false],
   [null, ProjectPermission.PROJECT_DELETE, false],
   [null, ProjectPermission.PROJECT_LEAVE, false],
+  [null, ProjectPermission.TASK_CREATE, false],
   [null, ProjectPermission.MEMBER_ADD, false],
   [null, ProjectPermission.MEMBER_REMOVE, false],
   [null, ProjectPermission.MEMBER_UPDATE_ROLE, false],
+];
+
+const canBeAssignedTaskCases: Array<[MemberRole | null, boolean]> = [
+  [MemberRole.OWNER, true],
+  [MemberRole.ADMIN, true],
+  [MemberRole.MEMBER, true],
+  [MemberRole.VIEWER, false],
+  [null, false],
 ];
 
 const canAssignRoleCases: Array<[MemberRole | null, MemberRole, boolean]> = [
@@ -98,6 +111,15 @@ describe('ProjectAccessPolicy.can', () => {
   it.each(canCases)('can(%s, %s) => %s', (role, permission, expected) => {
     expect(ProjectAccessPolicy.can(role, permission)).toBe(expected);
   });
+});
+
+describe('ProjectAccessPolicy.canBeAssignedTask', () => {
+  it.each(canBeAssignedTaskCases)(
+    'canBeAssignedTaskCases(%s) => %s',
+    (role, expected) => {
+      expect(ProjectAccessPolicy.canBeAssignedTask(role)).toBe(expected);
+    },
+  );
 });
 
 describe('ProjectAccessPolicy.canAssignRole', () => {
