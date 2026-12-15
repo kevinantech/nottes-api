@@ -5,8 +5,8 @@ import {
   ValidationException,
 } from '../../../../shared/domain/exception';
 import { IUnitOfWork } from '../../../../shared/domain/unit-of-work.interface';
-import { MAX_MEMBERSHIP_PER_USER } from '../../../../user/domain/user.constants';
-import { IUserRepository } from '../../../../user/domain/user.repository.interface';
+import { MAX_MEMBERSHIP_PER_USER } from '../../../../identity/domain/user.constants';
+import { IUserRepository } from '../../../../identity/domain/user.repository.interface';
 import { Member } from '../../../domain/member/member.factory';
 import { IMemberRepository } from '../../../domain/member/member.repository.interface';
 import { IProjectResponse } from '../../../domain/project/project.entity';

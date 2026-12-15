@@ -1,2 +1,4 @@
 export const MAX_TITLE_LENGTH = 250;
 export const MAX_DESCRIPTION_LENGTH = 2000;
+
+export const MAX_CLOSE_NOTE_LENGTH = 2000;

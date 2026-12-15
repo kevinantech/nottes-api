@@ -4,8 +4,5 @@ import { z } from 'zod';
  * @see https://zod.dev/api#iso-datetimes
  */
 export const DateTimeSchema = z.iso
-  .datetime({
-    offset: true,
-    error: 'Formato de fecha inválido',
-  })
+  .datetime({ offset: true })
   .transform((iso) => new Date(iso));

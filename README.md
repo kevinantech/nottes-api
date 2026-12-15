@@ -58,8 +58,8 @@ Error: querySrv ECONNREFUSED _mongodb._tcp.cluster0.nqsfs7w.mongodb.net
 
 ### Futuras mejoras
 
-- Diseñar e implementar un Logger.
 - Añadir trazablidad a ciertos eventos mediante un Logger.
+- Permitir configurar los permisos que tiene un miembro dentro un proyecto. (Evaluar posible conflicto entre roles y permisos)
 
 ### Documentación Relacionada
 

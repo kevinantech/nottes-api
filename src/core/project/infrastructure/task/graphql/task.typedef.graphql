@@ -1,0 +1,72 @@
+type Task {
+  id: ID!
+  projectId: ID!
+  title: String!
+  description: String
+  status: String!
+  dueDate: String
+  closeReason: String
+  closeNote: String
+  closedAt: String
+  createdAt: String!
+  updatedAt: String!
+  creator: User!
+  assignee: User
+}
+
+input CreateTaskInput {
+  title: String!
+  projectId: ID!
+  description: String
+  assigneeId: ID
+  dueDate: String
+}
+
+input UpdateTaskInput {
+  id: ID!
+  title: String
+  description: String
+  status: String
+  dueDate: String
+}
+
+input AssignTaskInput {
+  id: ID!
+  assigneeId: ID
+}
+
+input CloseTaskInput {
+  id: ID!
+  closeReason: String!
+  closeNote: String
+}
+
+input TaskFilterInput {
+  status: String
+  assigneeId: ID
+  includeClosed: Boolean = false
+}
+
+type TaskPage {
+  items: [Task!]!
+  nextCursor: String
+  hasNextPage: Boolean!
+}
+
+extend type Query {
+  projectTasks(
+    projectId: ID!
+    limit: Int = 20
+    cursor: String
+    filter: TaskFilterInput
+  ): TaskPage!
+}
+
+extend type Mutation {
+  createtTask(input: CreateTaskInput!): Task!
+  updateTask(input: UpdateTaskInput!): Task!
+  assignTask(input: AssignTaskInput!): Task!
+  closeTask(input: CloseTaskInput!): Task!
+  reopenTask(id: ID!): Task!
+  deleteTask(id: ID!): Task!
+}

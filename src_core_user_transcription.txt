@@ -1,0 +1,502 @@
+=== FILE: domain/user.entity.ts ===
+import { UserRole } from './role.enum';
+
+export interface IUser {
+  id: string;
+  role: UserRole;
+  name: string;
+  email: string;
+  password_hash: string;
+  membershipCount: number;
+  createdAt: Date;
+}
+
+export interface IUserResponse {
+  id: string;
+  role: UserRole;
+  name: string;
+  email: string;
+  membershipCount: number;
+  createdAt: string;
+}
+
+=== FILE: domain/role.enum.ts ===
+export enum UserRole {
+  USER = 'user',
+  ADMIN = 'admin',
+}
+
+=== FILE: domain/user.constants.ts ===
+export const MAX_MEMBERSHIP_PER_USER = 10;
+
+export const MIN_NAME_LENGTH = 3;
+export const MAX_NAME_LENGTH = 50;
+
+export const MIN_PASSWORD_LENGTH = 8;
+export const MAX_PASSWORD_LENGTH = 64;
+
+=== FILE: domain/user.value.ts ===
+import { v4 as uuid } from 'uuid';
+import { IUser } from './user.entity';
+import { UserRole } from './role.enum';
+
+export class User implements IUser {
+  id: string;
+  role: UserRole;
+  name: string;
+  email: string;
+  password_hash: string;
+  membershipCount: number;
+  createdAt: Date;
+
+  constructor(name: string, email: string, password_hash: string) {
+    this.id = uuid();
+    this.role = UserRole.USER;
+    this.name = name;
+    this.email = email;
+    this.password_hash = password_hash;
+    this.membershipCount = 0;
+    this.createdAt = new Date();
+  }
+}
+
+=== FILE: domain/user.repository.interface.ts ===
+import { TransactionContext } from '../../shared/domain/unit-of-work.interface';
+import { IUser } from './user.entity';
+
+export interface IUserRepository {
+  save(user: IUser): Promise<void>;
+
+  findById(id: string): Promise<IUser | null>;
+
+  updateById(
+    id: string,
+    payload: Omit2<Partial<IUser>, 'id'>,
+    projection?: Partial<Record<keyof IUser, boolean>>,
+  ): Promise<IUser | null>;
+
+  findByEmail(email: string): Promise<IUser | null>;
+
+  reserveMembershipSlot(
+    userId: string,
+    max: number,
+    tx?: TransactionContext,
+  ): Promise<boolean>;
+
+  releaseMembershipSlot(
+    userId: string,
+    tx?: TransactionContext,
+  ): Promise<boolean>;
+}
+
+=== FILE: infrastructure/user.model.ts ===
+import { Schema, model } from 'mongoose';
+import { IUser } from '../domain/user.entity';
+import { UserRole } from '../domain/role.enum';
+
+const UserSchema = new Schema<IUser>(
+  {
+    id: {
+      type: String,
+      unique: true,
+      required: true,
+    },
+    role: {
+      type: String,
+      enum: UserRole,
+      default: UserRole.USER,
+    },
+    name: {
+      type: String,
+      required: true,
+    },
+    email: {
+      type: String,
+      unique: true,
+      required: true,
+    },
+    password_hash: {
+      type: String,
+      required: true,
+    },
+    createdAt: {
+      type: Date,
+      required: true,
+    },
+    membershipCount: {
+      type: Number,
+      default: 0,
+    },
+  },
+  {
+    versionKey: false,
+    timestamps: false,
+  },
+);
+const UserModel = model('users', UserSchema);
+export { UserModel };
+
+=== FILE: infrastructure/user.repository.ts ===
+import { Injectable } from '../../../di';
+import { toSession } from '../../shared/infrastructure/mongo-unit-of-work';
+import { IUser } from '../domain/user.entity';
+import { IUserRepository } from '../domain/user.repository.interface';
+import { UserModel } from './user.model';
+
+@Injectable()
+export class UserRepository implements IUserRepository {
+  async save(user: IUser): Promise<void> {
+    await new UserModel(user).save();
+  }
+
+  async findById(id: string): Promise<IUser | null> {
+    return await UserModel.findOne({ id }).lean().exec();
+  }
+
+  async updateById(
+    id: string,
+    payload: Omit2<Partial<IUser>, 'id'>,
+    projection?: Partial<Record<keyof IUser, boolean>>,
+  ): Promise<IUser | null> {
+    const result = await UserModel.findOneAndUpdate(
+      { id },
+      { $set: payload },
+      { returnDocument: 'after', projection },
+    )
+      .lean()
+      .exec();
+    return result;
+  }
+
+  async findByEmail(email: string): Promise<IUser | null> {
+    return await UserModel.findOne({ email }).lean().exec();
+  }
+
+  async reserveMembershipSlot(userId, max, tx?) {
+    const { modifiedCount } = await UserModel.updateOne(
+      { id: userId, membershipCount: { $lt: max } },
+      { $inc: { membershipCount: 1 } },
+      { session: toSession(tx) },
+    );
+    return modifiedCount === 1;
+  }
+
+  async releaseMembershipSlot(userId, tx?) {
+    const { modifiedCount } = await UserModel.updateOne(
+      { id: userId, membershipCount: { $gt: 0 } },
+      { $inc: { membershipCount: -1 } },
+      { session: toSession(tx) },
+    );
+    return modifiedCount === 1;
+  }
+}
+
+=== FILE: infrastructure/graphql/user.typedef.graphql ===
+type User {
+  id: ID!
+  role: String!
+  name: String!
+  email: String!
+  membershipCount: Int!
+  createdAt: String!
+}
+
+type Response {
+  success: Boolean!
+}
+
+type AuthPayload {
+  token: String!
+}
+
+type Query {
+  me: User!
+}
+
+type Mutation {
+  registerUser(
+    name: String!
+    email: String!
+    password: String!
+    confirmPassword: String!
+  ): Response!
+  loginUser(email: String!, password: String!): AuthPayload!
+  updateProfile(name: String!): User!
+}
+
+=== FILE: infrastructure/graphql/user.resolver.ts ===
+import { requireAuth } from '../../../../apollo/middleware/requireAuth';
+import { container } from '../../../../di/container';
+import { Resolvers } from '../../../../types/__generated__/graphql';
+import { GetProfileService } from '../../application/get-profile/get-profile.service';
+import { LoginUserUseCase } from '../../application/login/login.uc';
+import { RegisterUserUseCase } from '../../application/register/register.uc';
+import { UpdateProfileUseCase } from '../../application/update-profile/update-profile.uc';
+
+const service = {
+  getProfile: container.resolve(GetProfileService),
+  loginUser: container.resolve(LoginUserUseCase),
+  register: container.resolve(RegisterUserUseCase),
+  updateProfile: container.resolve(UpdateProfileUseCase),
+};
+
+const resolver: Resolvers = {
+  Query: {
+    me: requireAuth((parent, args, context) => {
+      return service.getProfile.execute(context.user.id);
+    }),
+  },
+  Mutation: {
+    loginUser: (parent, args) => service.loginUser.execute(args),
+
+    registerUser: async (parent, args) => {
+      await service.register.execute(args);
+      return { success: true };
+    },
+
+    updateProfile: requireAuth((parent, args, context) => {
+      return service.updateProfile.execute(context.user.id, args);
+    }),
+  },
+};
+
+export default resolver;
+
+=== FILE: infrastructure/graphql/index.ts ===
+import resolver from './user.resolver';
+import typeDef from './user.typedef.graphql';
+export { resolver, typeDef };
+
+=== FILE: application/login/login.uc.ts ===
+import bcrypt from 'bcryptjs';
+import { JwtUtil } from '../../../../config/jwt.util';
+import { Inject } from '../../../../di';
+import {
+  AppException,
+  ValidationException,
+} from '../../../shared/domain/exception';
+import { UserRole } from '../../domain/role.enum';
+import { IUserRepository } from '../../domain/user.repository.interface';
+import { LoginUserInput, LoginUserSchema } from './login.schema';
+
+const invalidLoginMessage = 'Correo o contraseña incorrectos';
+
+export class LoginUserUseCase {
+  constructor(
+    @Inject('IUserRepository') private readonly userRepository: IUserRepository,
+  ) {}
+
+  public async execute(raw: LoginUserInput): Promise<{ token: string }> {
+    const { data: input, error } = LoginUserSchema.safeParse({
+      email: raw.email,
+      password: raw.password,
+    });
+    if (!input) throw ValidationException.fromZod(error);
+
+    const user = await this.userRepository.findByEmail(input.email);
+    if (!user) throw new AppException(invalidLoginMessage);
+
+    const matches = await bcrypt.compare(input.password, user.password_hash);
+    if (!matches) throw new AppException(invalidLoginMessage);
+
+    const token = JwtUtil.sign(
+      { id: user.id, role: user.role, name: user.name, email: user.email },
+      <string>process.env.JWT_SECRET,
+      user.role === UserRole.ADMIN ? '8h' : '60d',
+    );
+
+    return { token };
+  }
+}
+
+=== FILE: application/login/login.schema.ts ===
+import { z } from 'zod';
+
+export const LoginUserSchema = z.object({
+  email: z.email({ message: 'El correo electrónico no es válido' }),
+  password: z.string().min(1, 'La contraseña es requerida'),
+});
+
+export type LoginUserInput = z.infer<typeof LoginUserSchema>;
+
+=== FILE: application/register/register.uc.ts ===
+import bcrypt from 'bcryptjs';
+import Logger from '../../../../config/logger';
+import { Inject } from '../../../../di';
+import {
+  AppException,
+  ValidationException,
+} from '../../../shared/domain/exception';
+import { IUserRepository } from '../../domain/user.repository.interface';
+import { User } from '../../domain/user.value';
+import { RegisterUserInput, RegisterUserSchema } from './register.schema';
+
+export class RegisterUserUseCase {
+  constructor(
+    @Inject('IUserRepository') private readonly userRepository: IUserRepository,
+  ) {}
+
+  async execute(raw: RegisterUserInput): Promise<void> {
+    const { data: input, error } = RegisterUserSchema.safeParse(raw);
+    if (!input) throw ValidationException.fromZod(error);
+
+    const salt = await bcrypt.genSalt(10);
+    const password_hash = await bcrypt.hash(input.password, salt);
+
+    const exists = await this.userRepository.findByEmail(input.email);
+    if (exists) throw new AppException('Correo ya registrado');
+
+    const user = new User(input.name, input.email, password_hash);
+    await this.userRepository.save(user);
+
+    Logger.info('Usuario registrado');
+  }
+}
+
+=== FILE: application/register/register.schema.ts ===
+import {
+  MAX_NAME_LENGTH,
+  MAX_PASSWORD_LENGTH,
+  MIN_NAME_LENGTH,
+  MIN_PASSWORD_LENGTH,
+} from '../../domain/user.constants';
+import { z } from 'zod';
+
+export const PASSWORD_REGEX = /^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])/;
+
+export const RegisterUserSchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(
+        MIN_NAME_LENGTH,
+        `El nombre debe tener debe tener al menos ${MIN_NAME_LENGTH} caracteres`,
+      )
+      .max(
+        MAX_NAME_LENGTH,
+        `El nombre no puede exceder ${MAX_NAME_LENGTH} caracteres`,
+      ),
+
+    email: z.email({ message: 'El correo electrónico no es válido' }),
+
+    password: z
+      .string()
+      .min(
+        MIN_PASSWORD_LENGTH,
+        `La contraseña debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres`,
+      )
+      .max(
+        MAX_PASSWORD_LENGTH,
+        `La contraseña no puede exceder ${MAX_PASSWORD_LENGTH} caracteres`,
+      )
+      .regex(
+        PASSWORD_REGEX,
+        'La contraseña debe contener al menos una letra mayúscula, una letra minúscula y un número',
+      ),
+
+    confirmPassword: z
+      .string()
+      .min(1, 'La confirmación de contraseña es requerida'),
+  })
+  .superRefine((data, ctx) => {
+    if (data.password !== data.confirmPassword) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Las contraseñas no coinciden',
+        path: ['password'],
+      });
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Las contraseñas no coinciden',
+        path: ['confirmPassword'],
+      });
+    }
+  });
+
+export type RegisterUserInput = z.infer<typeof RegisterUserSchema>;
+
+=== FILE: application/update-profile/update-profile.uc.ts ===
+import { Inject } from '../../../../di';
+import { ValidationException } from '../../../shared/domain/exception';
+import { IUserResponse } from '../../domain/user.entity';
+import { IUserRepository } from '../../domain/user.repository.interface';
+import {
+  UpdateProfileInput,
+  UpdateProfileSchema,
+} from './update-profile.schema';
+
+export class UpdateProfileUseCase {
+  constructor(
+    @Inject('IUserRepository') private readonly userRepository: IUserRepository,
+  ) {}
+
+  public async execute(
+    id: string,
+    raw: UpdateProfileInput,
+  ): Promise<Partial<IUserResponse>> {
+    const { data: input, error } = UpdateProfileSchema.safeParse(raw);
+    if (!input) throw ValidationException.fromZod(error);
+
+    const result = await this.userRepository.updateById(id, input);
+
+    return {
+      id: result.id,
+      name: result.name,
+      role: result.role,
+      email: result.email,
+      membershipCount: result.membershipCount,
+      createdAt: result.createdAt.toISOString(),
+    } as IUserResponse;
+  }
+}
+
+=== FILE: application/update-profile/update-profile.schema.ts ===
+import { z } from 'zod';
+import { MAX_NAME_LENGTH, MIN_NAME_LENGTH } from '../../domain/user.constants';
+
+/**
+ * Actualmente solo se permite actualizar el nombre del perfil.
+ * Al incorporar más campos, hacer las propiedades opcionales
+ * y validar que al menos un campo sea enviado.
+ */
+export const UpdateProfileSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(
+      MIN_NAME_LENGTH,
+      `El nombre debe tener al menos ${MIN_NAME_LENGTH} caracteres`,
+    )
+    .max(
+      MAX_NAME_LENGTH,
+      `El nombre no puede exceder ${MAX_NAME_LENGTH} caracteres`,
+    ),
+});
+
+export type UpdateProfileInput = z.infer<typeof UpdateProfileSchema>;
+
+=== FILE: application/get-profile/get-profile.service.ts ===
+import { Inject } from '../../../../di';
+import { AppException } from '../../../shared/domain/exception';
+import { IUserResponse } from '../../domain/user.entity';
+import { IUserRepository } from '../../domain/user.repository.interface';
+
+export class GetProfileService {
+  constructor(
+    @Inject('IUserRepository') private readonly userRepository: IUserRepository,
+  ) {}
+
+  public async execute(id: string): Promise<IUserResponse> {
+    const user = await this.userRepository.findById(id);
+    if (!user) throw new AppException('Usuario no encontrado');
+    return {
+      id: user.id,
+      role: user.role,
+      name: user.name,
+      email: user.email,
+      membershipCount: user.membershipCount,
+      createdAt: user.createdAt.toISOString(),
+    };
+  }
+}

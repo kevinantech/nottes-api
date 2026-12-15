@@ -4,12 +4,12 @@ import {
   ValidationException,
 } from '../../../../shared/domain/exception';
 import { IUnitOfWork } from '../../../../shared/domain/unit-of-work.interface';
-import { MAX_MEMBERSHIP_PROJECTS } from '../../../../user/domain/user.constants';
-import { IUserRepository } from '../../../../user/domain/user.repository.interface';
+import { MAX_MEMBERSHIP_PER_USER } from '../../../../identity/domain/user.constants';
+import { IUserRepository } from '../../../../identity/domain/user.repository.interface';
 import { MemberRole } from '../../../domain/member/member-role.enum';
 import { IMember } from '../../../domain/member/member.entity';
 import { IMemberRepository } from '../../../domain/member/member.repository.interface';
-import { MAX_PROJECTS_MEMBERS } from '../../../domain/project/project.constants';
+import { MAX_MEMBER_PER_PROJECT } from '../../../domain/project/project.constants';
 import { IProject } from '../../../domain/project/project.entity';
 import { IProjectRepository } from '../../../domain/project/project.repository.interface';
 import { ProjectAccessPolicy } from '../../project/project-access.policy';
@@ -220,12 +220,12 @@ describe('AddMemberUseCase.execute', () => {
 
     expect(projectRepository.reserveMemberSlot).toHaveBeenCalledWith(
       VALID_PROJECT_ID,
-      MAX_PROJECTS_MEMBERS,
+      MAX_MEMBER_PER_PROJECT,
       tx,
     );
     expect(userRepository.reserveMembershipSlot).toHaveBeenCalledWith(
       VALID_TARGET_USER_ID,
-      MAX_MEMBERSHIP_PROJECTS,
+      MAX_MEMBERSHIP_PER_USER,
       tx,
     );
     expect(memberRepository.save).toHaveBeenCalledWith(

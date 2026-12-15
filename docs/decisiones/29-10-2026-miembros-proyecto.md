@@ -110,7 +110,7 @@ miembros deben ser consistentes entre módulos.
 
 ## Decisión
 
-Se crea `ProjectRole` con `OWNER`, `ADMIN`, `MEMBER` y `VIEWER`. Las reglas de
+Se crea `MemberRole` con `OWNER`, `ADMIN`, `MEMBER` y `VIEWER`. Las reglas de
 permisos se concentran en una política de acceso del contexto `project`:
 
 - `OWNER`: control total.
@@ -125,3 +125,24 @@ Nadie puede asignar el rol `OWNER` manualmente ni modificar al owner. Solo
 
 Los casos de uso resuelven el rol del actor y delegan la decisión a la política.
 El módulo `_task` queda pendiente de consumir esa política cuando se reactive.
+
+---
+
+# Operaciones de membresía
+
+## Decisión
+
+La membresía cubre agregar, actualizar rol, eliminar, salir y listar. La
+eliminación es física: no se conservan membresías inactivas ni historial. El
+owner no puede eliminarse, cambiar de rol ni abandonar el proyecto. Un `ADMIN`
+puede gestionar `MEMBER` y `VIEWER`, pero no asignar ni modificar a otro `ADMIN`.
+
+El límite se modela con `ProjectMemberLimit` (20 por defecto), incluye al owner y
+se protege con una reserva atómica del contador. El índice único
+`(projectId, userId)` es la última barrera ante agregados concurrentes.
+
+## Consecuencias
+
+`memberCount` se ajusta en la misma transacción que crea o elimina la membresía.
+El script de backfill crea la membresía `OWNER` faltante, corrige su rol y
+recalcula el contador de cada proyecto.

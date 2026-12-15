@@ -5,11 +5,11 @@ import {
   ValidationException,
 } from '../../../../shared/domain/exception';
 import { IUnitOfWork } from '../../../../shared/domain/unit-of-work.interface';
-import { MAX_MEMBERSHIP_PROJECTS } from '../../../../user/domain/user.constants';
-import { IUserRepository } from '../../../../user/domain/user.repository.interface';
+import { MAX_MEMBERSHIP_PER_USER } from '../../../../identity/domain/user.constants';
+import { IUserRepository } from '../../../../identity/domain/user.repository.interface';
 import { Member } from '../../../domain/member/member.factory';
 import { IMemberRepository } from '../../../domain/member/member.repository.interface';
-import { MAX_PROJECTS_MEMBERS } from '../../../domain/project/project.constants';
+import { MAX_MEMBER_PER_PROJECT } from '../../../domain/project/project.constants';
 import { IProjectRepository } from '../../../domain/project/project.repository.interface';
 import {
   ProjectAccessPolicy,
@@ -60,11 +60,12 @@ export class AddMemberUseCase {
       ProjectPermission.MEMBER_ADD,
     );
 
+    // TODO: Definir si filtrar el codigo y el mensaje en este caso. Evaluar tradeoff
     if (!ProjectAccessPolicy.canAssignRole(actor.role, input.role)) {
       throw new AppException('No tienes permisos para asignar ese rol', 403);
     }
 
-    const [targetUser, existing] = await Promise.all([
+    const [targetUser, membership] = await Promise.all([
       this.userRepository.findById(input.userId),
       this.memberRepository.findByProjectAndUser(projectId, input.userId),
     ]);
@@ -73,7 +74,7 @@ export class AddMemberUseCase {
       throw new AppException('Usuario no encontrado', 404);
     }
 
-    if (existing) {
+    if (membership) {
       throw new AppException('El usuario ya es miembro del proyecto');
     }
 
@@ -81,7 +82,7 @@ export class AddMemberUseCase {
       const isProjectSlotReserved =
         await this.projectRepository.reserveMemberSlot(
           project.id,
-          MAX_PROJECTS_MEMBERS,
+          MAX_MEMBER_PER_PROJECT,
           tx,
         );
       if (!isProjectSlotReserved) {
@@ -91,7 +92,7 @@ export class AddMemberUseCase {
       const isUserSlotReserved =
         await this.userRepository.reserveMembershipSlot(
           input.userId,
-          MAX_MEMBERSHIP_PROJECTS,
+          MAX_MEMBERSHIP_PER_USER,
           tx,
         );
       if (!isUserSlotReserved) {

@@ -12,7 +12,7 @@ export interface IUser {
 
 export interface IUserResponse {
   id: string;
-  role: UserRole;
+  /* role: UserRole; */
   name: string;
   email: string;
   membershipCount: number;

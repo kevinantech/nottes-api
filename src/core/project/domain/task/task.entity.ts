@@ -18,6 +18,22 @@ export interface ITask {
   updatedAt: Date;
 }
 
+export interface TaskResponse {
+  id: string;
+  title: string;
+  description: string | null;
+  projectId: string;
+  /* creatorId: string; */
+  /* assigneeId: string | null; */
+  status: TaskStatus;
+  dueDate: string | null; /* Date ISOString */
+  closeReason: TaskCloseReason | null;
+  closeNote: string | null;
+  closedAt: string | null; /* Date ISOString */
+  createdAt: string; /* Date ISOString */
+  updatedAt: string; /* Date ISOString */
+}
+
 export interface ICreateTaskInput {
   title: string;
   description: string | null;
@@ -27,10 +43,33 @@ export interface ICreateTaskInput {
   dueDate: Date | null;
 }
 
-export interface IUpdateTaskDetailInput {
-  title?: string;
-  description?: string | null;
-  dueDate?: Date | null;
+export interface TaskFilter {
+  /**
+   * Filtra por estado de la tarea.
+   */
+  status?: TaskStatus;
+
+  /**
+   * Devuelve solo las tareas asignadas a un usuario específico.
+   * Tiene prioridad sobre `hasAssignee`: no se puede combinar con
+   * `hasAssignee`, porque serían criterios contradictorios.
+   */
+  assigneeId?: string;
+
+  /**
+   * Filtra dependiendo de si las tareas tienen usuarios asignados.
+   * - `true`: solo tareas con alguien asignado.
+   * - `false`: solo tareas sin asignar.
+   * - `undefined`: no filtra.
+   */
+  hasAssignee?: boolean;
+
+  /**
+   * Incluye las tareas cerradas (con `closedAt` definido).
+   * - `false`: las excluye.
+   * - `true`: aparecen junto a las abiertas.
+   */
+  includeClosed: boolean;
 }
 
 export class Task implements ITask {

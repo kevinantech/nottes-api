@@ -4,6 +4,7 @@ import type { Context, UserPayload } from '../context';
 
 type AuthedContext = Context & { user: UserPayload };
 
+// TODO: Cambiar la implementación actual del AppException.
 export function requireAuth<
   TResult,
   TParent = Record<PropertyKey, never>,

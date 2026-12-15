@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { CreateProjectUseCase } from './create-project.uc';
-import { IUserRepository } from '../../../../user/domain/user.repository.interface';
+import { IUserRepository } from '../../../../identity/domain/user.repository.interface';
 import { IProjectRepository } from '../../../domain/project/project.repository.interface';
 import { IMemberRepository } from '../../../domain/member/member.repository.interface';
 import { IUnitOfWork } from '../../../../shared/domain/unit-of-work.interface';
@@ -9,7 +9,7 @@ import {
   ValidationException,
 } from '../../../../shared/domain/exception';
 import { CreateProjectInput } from './create-project.schema';
-import { MAX_MEMBERSHIP_PER_USER } from '../../../../user/domain/user.constants';
+import { MAX_MEMBERSHIP_PER_USER } from '../../../../identity/domain/user.constants';
 import { MemberRole } from '../../../domain/member/member-role.enum';
 import { ProjectMapper } from '../project.mapper';
 import { IProject } from '../../../domain/project/project.entity';

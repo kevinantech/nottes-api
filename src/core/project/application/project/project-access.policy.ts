@@ -4,6 +4,9 @@ export const ProjectPermission = {
   PROJECT_UPDATE: 'project:update',
   PROJECT_DELETE: 'project:delete',
   PROJECT_LEAVE: 'project:leave',
+  TASK_CREATE: 'task:create',
+  TASK_UPDATE: 'task:update',
+  TASK_DELETE: 'task:delete',
   MEMBER_ADD: 'member:add',
   MEMBER_REMOVE: 'member:remove',
   MEMBER_UPDATE_ROLE: 'member:update_role',
@@ -16,17 +19,27 @@ const ROLE_PERMISSIONS: Record<MemberRole, ReadonlySet<ProjectPermission>> = {
   [MemberRole.OWNER]: new Set([
     ProjectPermission.PROJECT_UPDATE,
     ProjectPermission.PROJECT_DELETE,
+    ProjectPermission.TASK_CREATE,
+    ProjectPermission.TASK_UPDATE,
+    ProjectPermission.TASK_DELETE,
     ProjectPermission.MEMBER_ADD,
     ProjectPermission.MEMBER_REMOVE,
     ProjectPermission.MEMBER_UPDATE_ROLE,
   ]),
   [MemberRole.ADMIN]: new Set([
     ProjectPermission.PROJECT_LEAVE,
+    ProjectPermission.TASK_CREATE,
+    ProjectPermission.TASK_UPDATE,
+    ProjectPermission.TASK_DELETE,
     ProjectPermission.MEMBER_ADD,
     ProjectPermission.MEMBER_REMOVE,
     ProjectPermission.MEMBER_UPDATE_ROLE,
   ]),
-  [MemberRole.MEMBER]: new Set([ProjectPermission.PROJECT_LEAVE]),
+  [MemberRole.MEMBER]: new Set([
+    ProjectPermission.PROJECT_LEAVE,
+    ProjectPermission.TASK_CREATE,
+    ProjectPermission.TASK_UPDATE,
+  ]),
   [MemberRole.VIEWER]: new Set([ProjectPermission.PROJECT_LEAVE]),
 };
 
@@ -46,10 +59,28 @@ const MANAGEABLE_ROLES: Record<MemberRole, ReadonlySet<MemberRole>> = {
   [MemberRole.VIEWER]: new Set(),
 };
 
+// Roles que pueden recibir la asignación de una tarea
+const ASSIGNABLE_TASK_ROLES: ReadonlySet<MemberRole> = new Set([
+  MemberRole.OWNER,
+  MemberRole.ADMIN,
+  MemberRole.MEMBER,
+]);
+
 export class ProjectAccessPolicy {
+  /**
+   * Evalúa si un rol posee un determinado permiso.
+   */
   static can(role: MemberRole | null, permission: ProjectPermission): boolean {
     if (!role) return false;
     return ROLE_PERMISSIONS[role].has(permission);
+  }
+
+  /**
+   * Evalúa si un rol puede recibir la asignación de una tarea.
+   */
+  static canBeAssignedTask(role: MemberRole | null): boolean {
+    if (!role) return false;
+    return ASSIGNABLE_TASK_ROLES.has(role);
   }
 
   /**

@@ -1,3 +1,4 @@
+import { MemberRole } from '../../domain/member/member-role.enum';
 import {
   IProject,
   IProjectResponse,
@@ -12,6 +13,17 @@ export class ProjectMapper {
       ownerId: entity.ownerId,
       memberCount: entity.memberCount,
       createdAt: entity.createdAt.toISOString(),
+    };
+  }
+
+  // project.mapper.ts
+  static toUserProjectResponse(
+    project: IProject,
+    role: MemberRole,
+  ): IProjectResponse & { role: MemberRole } {
+    return {
+      ...this.toResponse(project),
+      role,
     };
   }
 }

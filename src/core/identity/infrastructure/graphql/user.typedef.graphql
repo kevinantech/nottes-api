@@ -15,11 +15,11 @@ type AuthPayload {
   token: String!
 }
 
-type Query {
+extend type Query {
   me: User!
 }
 
-type Mutation {
+extend type Mutation {
   registerUser(
     name: String!
     email: String!

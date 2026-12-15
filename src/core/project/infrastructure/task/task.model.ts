@@ -64,7 +64,11 @@ const TaskSchema = new Schema<ITask>(
   { versionKey: false },
 );
 
-TaskSchema.index({ projectId: 1, status: 1 });
-TaskSchema.index({ assigneeId: 1 });
+/**
+ * Facilita la consulta mediante un cursor (projectId (ASC), createdAt (DESC), id (DESC))
+ * para paginación eficiente.
+ */
+TaskSchema.index({ projectId: 1, createdAt: -1, id: -1 });
+
 const TaskModel = model('tasks', TaskSchema);
 export { TaskModel };

@@ -37,6 +37,7 @@ const ProjectSchema = new Schema<IProject>(
     versionKey: false,
   },
 );
+
 const ProjectModel = model('projects', ProjectSchema);
 export { ProjectModel };
 

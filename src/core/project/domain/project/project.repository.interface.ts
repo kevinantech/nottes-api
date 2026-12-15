@@ -12,6 +12,7 @@ export interface IProjectRepository {
   ): Promise<IProject | null>;
 
   findById(id: string): Promise<IProject | null>;
+  findByIds(ids: string[]): Promise<IProject[]>;
   findByAuthorId(authorId: string): Promise<IProject[]>;
 
   /**

@@ -1,44 +1,29 @@
+import { ErrorCode } from './error-code';
+
+export interface FieldError {
+  field: string;
+  code?: string;
+  params?: Record<string, unknown>;
+}
+
 export interface ErrorResponse {
   message: string;
   code: string;
   errors?: FieldError[];
 }
 
-/**
- * @default statusCode 400
- */
 export class AppException extends Error {
   constructor(
-    message: string,
-    public readonly statusCode: number = 400,
-    public readonly code: string = 'APP_ERROR',
+    public readonly code: ErrorCode,
+    public readonly meta?: Record<string, unknown>,
   ) {
-    super(message);
-  }
-
-  toResponse(): ErrorResponse {
-    return { message: this.message, code: this.code };
+    super(code);
+    this.name = this.constructor.name;
   }
 }
-
-export interface FieldError {
-  field: string;
-  message: string;
-}
-
-type ValidationExceptionOptions = {
-  message?: string;
-};
 
 export class ValidationException extends AppException {
-  constructor(
-    public readonly issues: FieldError[],
-    options: ValidationExceptionOptions = {},
-  ) {
-    super(options.message ?? 'Datos inválidos', 400, 'VALIDATION_ERROR');
-  }
-
-  toResponse(): ErrorResponse {
-    return { ...super.toResponse(), errors: this.issues };
+  constructor(public readonly issues: FieldError[]) {
+    super(ErrorCode.VALIDATION_FAILED);
   }
 }

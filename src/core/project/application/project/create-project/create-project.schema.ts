@@ -8,7 +8,7 @@ export const CreateProjectSchema = z.object({
     .min(1, 'El titulo es requerido')
     .max(
       MAX_TITLE_LENGTH,
-      `El titulo debe puede exceder ${MAX_TITLE_LENGTH} caracteres`,
+      `El titulo no puede exceder ${MAX_TITLE_LENGTH} caracteres`,
     ),
 
   description: z

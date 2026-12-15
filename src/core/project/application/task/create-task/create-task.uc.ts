@@ -1,17 +1,19 @@
 import { Inject, Injectable } from '../../../../../di';
 import { parseInput } from '../../../../shared/application/parse-input';
+import { ErrorCode } from '../../../../shared/domain/error-code';
 import { AppException } from '../../../../shared/domain/exception';
 import { IMemberRepository } from '../../../domain/member/member.repository.interface';
-import { Task } from '../../../domain/task/task.entity';
+import { Task, TaskResponse } from '../../../domain/task/task.entity';
 import { ITaskRepository } from '../../../domain/task/task.repository.interface';
 import {
   ProjectAccessPolicy,
   ProjectPermission,
 } from '../../project/project-access.policy';
+import { TaskMapper } from '../task.mapper';
 import { CreateTaskSchema } from './create-task.schema';
 
 @Injectable()
-export class CreateTaskUseCase {
+export class CreateTask {
   constructor(
     @Inject('IMemberRepository')
     private readonly memberRepository: IMemberRepository,
@@ -19,7 +21,16 @@ export class CreateTaskUseCase {
     private readonly taskRepository: ITaskRepository,
   ) {}
 
-  async execute(raw: unknown, actorId: string): Promise<void> {
+  /**
+   * Permite crear una nueva tarea en un proyecto.
+   * 1. Verifica que el actor sea miembro del proyecto.
+   * 2. Verifica que el actor tenga permisos para crear tareas.
+   * 3. Si se asigna la tarea a un miembro, verifica que sea miembro del proyecto y que pueda recibir tarea.
+   * 4. Guarda la tarea.
+   * @param raw
+   * @param actorId
+   */
+  async execute(raw: unknown, actorId: string): Promise<TaskResponse> {
     const input = parseInput(CreateTaskSchema, raw);
     const projectId = input.projectId;
     const assigneeId = input.assigneeId;
@@ -30,14 +41,15 @@ export class CreateTaskUseCase {
     );
 
     if (!actorMember) {
-      // Por seguridad retornar 404 en vez de 403 (revela información de la existencia del proyecto a un no miembro)
-      throw new AppException('Proyecto no encontrado', 404);
+      // Por seguridad retornar una Not Found (404)
+      // en vez de Forbidden (403) (este revelaría información de la existencia del proyecto a un no miembro)
+      throw new AppException(ErrorCode.PROJECT_NOT_FOUND);
     }
 
     if (
       !ProjectAccessPolicy.can(actorMember.role, ProjectPermission.TASK_CREATE)
     ) {
-      throw new AppException('No tienes permisos para crear tareas', 403);
+      throw new AppException(ErrorCode.PROJECT_PERMISSION_DENIED);
     }
 
     if (assigneeId) {
@@ -50,16 +62,18 @@ export class CreateTaskUseCase {
             );
 
       if (!assigneeMember) {
-        throw new AppException('El usuario no pertenece al proyecto');
+        throw new AppException(ErrorCode.PROJECT_MEMBER_NOT_FOUND);
       }
 
       if (!ProjectAccessPolicy.canBeAssignedTask(assigneeMember.role)) {
-        throw new AppException('Este miembro no puede recibir tareas');
+        throw new AppException(ErrorCode.TASK_ASSIGNEE_NOT_ALLOWED);
       }
     }
 
-    await this.taskRepository.save(
-      Task.create({ ...input, creatorId: actorId }),
+    return TaskMapper.toRespose(
+      await this.taskRepository.save(
+        Task.create({ ...input, creatorId: actorId }),
+      ),
     );
   }
 }

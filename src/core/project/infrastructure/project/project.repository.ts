@@ -14,6 +14,12 @@ export class ProjectRepository implements IProjectRepository {
     return await ProjectModel.findOne({ id }).lean().exec();
   }
 
+  async findByIds(ids: string[]): Promise<IProject[]> {
+    return await ProjectModel.find({ id: { $in: ids } })
+      .lean()
+      .exec();
+  }
+
   async findByAuthorId(authorId: string): Promise<IProject[]> {
     return await ProjectModel.find({ ownerId: authorId }).lean().exec();
   }
@@ -71,7 +77,7 @@ export class ProjectRepository implements IProjectRepository {
     return ProjectModel.findOneAndUpdate(
       { id, ownerId },
       { ...payload },
-      { new: true },
+      { returnDocument: 'after' },
     )
       .lean()
       .exec();

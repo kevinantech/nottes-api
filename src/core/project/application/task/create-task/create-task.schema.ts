@@ -5,6 +5,9 @@ import {
 } from '../../../domain/task/task.constants';
 import { DateTimeSchema } from '../../../../shared/application/date-time.schema';
 
+export type CreateTaskRawInput = {};
+
+// TODO: Remover mensajes de error en español.
 export const CreateTaskSchema = z.object({
   projectId: z.uuid(),
   title: z

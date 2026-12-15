@@ -1,5 +1,5 @@
 import { container } from 'tsyringe';
-import { UserRepository } from '../core/user/infrastructure/user.repository';
+import { UserRepository } from '../core/identity/infrastructure/user.repository';
 import { ProjectRepository } from '../core/project/infrastructure/project/project.repository';
 import { MemberRepository } from '../core/project/infrastructure/member/member.repository';
 import { ProjectAccessService } from '../core/project/application/project/project-access.service';

@@ -1,7 +1,7 @@
 import jwt from 'jsonwebtoken';
 import 'dotenv/config';
 import { AppException } from '../core/shared/domain/exception';
-import { UserRole } from '../core/user/domain/role.enum';
+import { UserRole } from '../core/identity/domain/role.enum';
 
 export interface UserPayload {
   id: string;
