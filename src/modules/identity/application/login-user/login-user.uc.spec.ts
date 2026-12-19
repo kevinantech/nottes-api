@@ -1,15 +1,14 @@
 import bcrypt from 'bcryptjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { JwtUtil } from '../../../../config/jwt.util';
+import { JwtUtil } from '../jwt.util';
 import {
   AppException,
   ValidationException,
-} from '../../../shared/domain/exception';
-import { UserRole } from '../../domain/role.enum';
-import { IUser } from '../../domain/user.entity';
+} from '../../../../core/shared/domain/exception';
+import { User } from '../../domain/user';
 import { IUserRepository } from '../../domain/user.repository.interface';
-import { LoginUserInput } from './login.schema';
-import { LoginUserUseCase } from './login.uc';
+import { LoginUserInput } from './login-user.schema';
+import { LoginUser } from './login-user.uc';
 
 const validInput: LoginUserInput = {
   email: 'kevin@example.com',
@@ -18,13 +17,11 @@ const validInput: LoginUserInput = {
 
 const validPasswordHash = bcrypt.hashSync(validInput.password, 4);
 
-const makeUser = (overrides: Partial<IUser> = {}): IUser => ({
+const makeUser = (overrides: Partial<User> = {}): User => ({
   id: 'e1007f1a-9745-4db7-aaed-0011be5eafab',
-  role: UserRole.USER,
   name: 'Kevin Gomez',
   email: validInput.email,
   password_hash: validPasswordHash,
-  membershipCount: 0,
   createdAt: new Date(),
   ...overrides,
 });
@@ -39,7 +36,7 @@ const setup = ({
   user = makeUser(),
   token = 'signed.jwt.token',
 }: {
-  user?: IUser | null;
+  user?: User | null;
   token?: string;
 } = {}) => {
   const userRepository = {
@@ -50,7 +47,7 @@ const setup = ({
   const signSpy = vi.spyOn(JwtUtil, 'sign').mockReturnValue(token);
 
   return {
-    useCase: new LoginUserUseCase(userRepository),
+    useCase: new LoginUser(userRepository),
     userRepository,
     compareSpy,
     signSpy,
@@ -104,28 +101,4 @@ describe('LoginUserUseCase.execute', () => {
     expect(compareSpy).toHaveBeenCalledWith(invalidPassword, validPasswordHash);
     expect(signSpy).not.toHaveBeenCalled();
   });
-
-  it.each([
-    { role: UserRole.USER, expiresIn: '60d' },
-    { role: UserRole.ADMIN, expiresIn: '8h' },
-  ])(
-    'sign JWT with $expiresIn expiration for $role role',
-    async ({ role, expiresIn }) => {
-      const user = makeUser({ role });
-      const { useCase, userRepository, signSpy } = setup({
-        user,
-        token: `${role}.token`,
-      });
-
-      const result = await useCase.execute(validInput);
-
-      expect(userRepository.findByEmail).toHaveBeenCalledWith(validInput.email);
-      expect(signSpy).toHaveBeenCalledWith(
-        { id: user.id, role: user.role, name: user.name, email: user.email },
-        'test-jwt-secret',
-        expiresIn,
-      );
-      expect(result).toEqual({ token: `${role}.token` });
-    },
-  );
 });

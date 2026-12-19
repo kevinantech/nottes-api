@@ -20,6 +20,13 @@ export class AppException extends Error {
     super(code);
     this.name = this.constructor.name;
   }
+
+  toResponse() {
+    return {
+      code: this.code,
+      meta: this.meta,
+    };
+  }
 }
 
 export class ValidationException extends AppException {

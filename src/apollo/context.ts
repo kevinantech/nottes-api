@@ -1,13 +1,10 @@
-import jwt from 'jsonwebtoken';
 import 'dotenv/config';
 import { AppException } from '../core/shared/domain/exception';
-import { UserRole } from '../core/identity/domain/role.enum';
+import { ErrorCode } from '../core/shared/domain/error-code';
+import { JwtUtil } from '../modules/identity/application/jwt.util';
 
 export interface UserPayload {
   id: string;
-  role: UserRole;
-  name: string;
-  email: string;
 }
 
 export interface Context {
@@ -18,10 +15,10 @@ const validateToken = (token?: string) => {
   if (!token) return null;
 
   try {
-    const payload = jwt.verify(token, <string>process.env.JWT_SECRET);
+    const payload = JwtUtil.verify(token);
     return payload;
   } catch (e) {
-    throw new AppException('Sesión no válida', 401);
+    throw new AppException(ErrorCode.AUTH_FAILED);
   }
 };
 export { validateToken };

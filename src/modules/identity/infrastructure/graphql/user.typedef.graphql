@@ -1,31 +1,24 @@
 type User {
   id: ID!
-  role: String!
   name: String!
   email: String!
-  membershipCount: Int!
-  createdAt: String!
-}
-
-type Response {
-  success: Boolean!
 }
 
 type AuthPayload {
   token: String!
 }
 
-extend type Query {
+type Query {
   me: User!
 }
 
-extend type Mutation {
+type Mutation {
   registerUser(
     name: String!
     email: String!
     password: String!
     confirmPassword: String!
-  ): Response!
+  ): Boolean!
   loginUser(email: String!, password: String!): AuthPayload!
   updateProfile(name: String!): User!
 }

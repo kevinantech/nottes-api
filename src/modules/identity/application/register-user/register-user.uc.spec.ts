@@ -4,12 +4,11 @@ import Logger from '../../../../config/logger';
 import {
   AppException,
   ValidationException,
-} from '../../../shared/domain/exception';
-import { UserRole } from '../../domain/role.enum';
-import { IUser } from '../../domain/user.entity';
+} from '../../../../core/shared/domain/exception';
+import { User } from '../../domain/user';
 import { IUserRepository } from '../../domain/user.repository.interface';
-import { RegisterUserInput } from './register.schema';
-import { RegisterUserUseCase } from './register.uc';
+import { RegisterUserInput } from './register-user.schema';
+import { RegisterUser } from './register-user.uc';
 
 const validInput: RegisterUserInput = {
   name: 'Kevin Gomez',
@@ -27,7 +26,7 @@ const validInput: RegisterUserInput = {
 const setup = ({
   existingUser = null,
 }: {
-  existingUser?: Partial<IUser> | null;
+  existingUser?: Partial<User> | null;
 } = {}) => {
   const userRepository = {
     findByEmail: vi.fn().mockResolvedValue(existingUser),
@@ -39,7 +38,7 @@ const setup = ({
   vi.spyOn(Logger, 'info').mockImplementation(() => Logger);
 
   return {
-    useCase: new RegisterUserUseCase(userRepository),
+    useCase: new RegisterUser(userRepository),
     userRepository,
     genSaltSpy,
   };
@@ -89,8 +88,6 @@ it('hashes password and persist the new user with default values', async () => {
     id: expect.any(String),
     name: validInput.name,
     email: validInput.email,
-    role: UserRole.USER,
-    membershipCount: 0,
     createdAt: expect.any(Date),
   });
 

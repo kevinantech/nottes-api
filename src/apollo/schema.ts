@@ -1,18 +1,18 @@
 import 'graphql-import-node';
 import { makeExecutableSchema } from '@graphql-tools/schema';
 import {
-  resolver as userResolver,
-  typeDef as userTypeDef,
-} from '../core/identity/infrastructure/graphql';
+  identityResolver,
+  identityTypeDef,
+} from '../modules/identity/infrastructure/graphql';
 
-import {
+/* import {
   resolver as projectResolver,
   typeDef as projectTypeDef,
-} from '../core/project/infrastructure/project/graphql';
+} from '../core/project/infrastructure/project/graphql'; */
 
 const schema = makeExecutableSchema({
-  resolvers: [userResolver, projectResolver],
-  typeDefs: [userTypeDef, projectTypeDef],
+  resolvers: [identityResolver /* projectResolver */],
+  typeDefs: [identityTypeDef /* projectTypeDef */],
 });
 
 export default schema;

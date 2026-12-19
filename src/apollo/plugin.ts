@@ -1,6 +1,4 @@
 import { ApolloServerPlugin } from '@apollo/server';
-import { GraphQLError } from 'graphql/error';
-import { AppException } from '../core/shared/domain/exception';
 import Logger from '../config/logger';
 
 /**
@@ -8,7 +6,7 @@ import Logger from '../config/logger';
  * https://www.apollographql.com/docs/apollo-server/integrations/plugins-event-reference#requestdidstart
  * https://www.apollographql.com/docs/apollo-server/integrations/plugins-event-reference#willsendresponse
  */
-export const errorHttpStatusPlugin: ApolloServerPlugin = {
+/* export const errorHttpStatusPlugin: ApolloServerPlugin = {
   async requestDidStart() {
     return {
       async willSendResponse({ response, errors }) {
@@ -17,12 +15,12 @@ export const errorHttpStatusPlugin: ApolloServerPlugin = {
         ) as GraphQLError & { cause: AppException };
 
         if (error) {
-          response.http.status = error.cause.statusCode;
+          response.http.status = HttpStatusByErrorCode[error.cause.code];
         }
       },
     };
   },
-};
+}; */
 
 /**
  * Registra todos los errores.

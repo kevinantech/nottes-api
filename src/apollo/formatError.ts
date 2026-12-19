@@ -1,7 +1,19 @@
 import { ApolloServerOptions, BaseContext } from '@apollo/server';
 import { GraphQLError } from 'graphql';
+import { ErrorCode } from '../core/shared/domain/error-code';
 import { AppException } from '../core/shared/domain/exception';
-import { ApolloServerErrorCode } from '@apollo/server/errors';
+
+/**
+ * Normaliza el código de error a un mensaje humanamente legible.
+ * @param code
+ */
+const normalizeCode = (code: string) => {
+  const words = code.toLowerCase().split('_');
+  const firstWordSplited = words[0].split('');
+  firstWordSplited[0] = firstWordSplited[0].toUpperCase();
+  words[0] = firstWordSplited.join('');
+  return words.join(' ');
+};
 
 /**
  * Filtro de errores.
@@ -9,23 +21,26 @@ import { ApolloServerErrorCode } from '@apollo/server/errors';
  * https://www.apollographql.com/docs/apollo-server/data/errors#built-in-error-codes
  */
 const formatError: ApolloServerOptions<BaseContext>['formatError'] = (
-  formattedError,
+  _formattedError,
   error,
 ) => {
-  // Error de negocio esperado
   if (error instanceof GraphQLError && error.cause instanceof AppException) {
-    return error.cause.toResponse();
+    const exception = error.cause;
+
+    return {
+      message: normalizeCode(exception.code),
+      extensions: {
+        code: exception.code,
+        ...exception.meta,
+      },
+    };
   }
 
-  // Error inesperado
-  if (
-    formattedError.extensions?.code ===
-    ApolloServerErrorCode.INTERNAL_SERVER_ERROR
-  ) {
-    return { message: 'Error interno del servidor' };
-  }
-
-  return formattedError;
+  const code = ErrorCode.UNEXPECTED_ERROR;
+  return {
+    message: normalizeCode(code),
+    extensions: { code },
+  };
 };
 
 export default formatError;

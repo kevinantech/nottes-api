@@ -1,3 +1,4 @@
+import { ErrorCode } from '../../core/shared/domain/error-code';
 import { AppException } from '../../core/shared/domain/exception';
 import type { ResolverFn } from '../../types/__generated__/graphql';
 import type { Context, UserPayload } from '../context';
@@ -13,7 +14,7 @@ export function requireAuth<
   resolverFn: ResolverFn<TResult, TParent, AuthedContext, TArgs>,
 ): ResolverFn<TResult, TParent, Context, TArgs> {
   return async (parent, args, context, info) => {
-    if (!context.user) throw new AppException('Requiere autenticación', 401);
+    if (!context.user) throw new AppException(ErrorCode.AUTH_FAILED);
     return resolverFn(parent, args, context as AuthedContext, info);
   };
 }

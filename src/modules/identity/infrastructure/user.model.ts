@@ -1,18 +1,12 @@
 import { Schema, model } from 'mongoose';
-import { IUser } from '../domain/user.entity';
-import { UserRole } from '../domain/role.enum';
+import { User } from '../domain/user';
 
-const UserSchema = new Schema<IUser>(
+const UserSchema = new Schema<User>(
   {
     id: {
       type: String,
       unique: true,
       required: true,
-    },
-    role: {
-      type: String,
-      enum: UserRole,
-      default: UserRole.USER,
     },
     name: {
       type: String,
@@ -30,10 +24,6 @@ const UserSchema = new Schema<IUser>(
     createdAt: {
       type: Date,
       required: true,
-    },
-    membershipCount: {
-      type: Number,
-      default: 0,
     },
   },
   {

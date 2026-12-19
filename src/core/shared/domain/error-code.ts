@@ -2,6 +2,12 @@ export const ErrorCode = {
   // General
   UPDATE_PAYLOAD_EMPTY: 'UPDATE_PAYLOAD_EMPTY',
   VALIDATION_FAILED: 'VALIDATION_FAILED',
+  UNEXPECTED_ERROR: 'UNEXPECTED_ERROR',
+
+  // Identity
+  INVALID_CREDENTIALS: 'invalid_credentials',
+  USER_ALREADY_EXISTS: 'USER_ALREADY_EXISTS',
+  USER_NOT_FOUND: 'USER_NOT_FOUND',
 
   // Project
   PROJECT_NOT_FOUND: 'PROJECT_NOT_FOUND',
@@ -18,3 +24,28 @@ export const ErrorCode = {
 } as const;
 
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];
+
+/* export const HttpStatusByErrorCode = {
+  // General
+  [ErrorCode.UPDATE_PAYLOAD_EMPTY]: 400,
+  [ErrorCode.VALIDATION_FAILED]: 400,
+  [ErrorCode.UNEXPECTED_ERROR]: 500,
+
+  // Identity
+  [ErrorCode.AUTH_FAILED]: 401,
+  [ErrorCode.USER_ALREADY_EXISTS]: 409,
+  [ErrorCode.USER_NOT_FOUND]: 404,
+
+  // Project
+  [ErrorCode.PROJECT_NOT_FOUND]: 404,
+  [ErrorCode.PROJECT_PERMISSION_DENIED]: 403,
+  [ErrorCode.PROJECT_MEMBER_NOT_FOUND]: 404,
+  [ErrorCode.PROJECT_MEMBER_ALREADY_EXISTS]: 409,
+
+  // Task
+  [ErrorCode.TASK_NOT_FOUND]: 404,
+  [ErrorCode.TASK_ASSIGNEE_NOT_ALLOWED]: 403,
+  [ErrorCode.TASK_ALREADY_CLOSED]: 409,
+  [ErrorCode.TASK_ALREADY_OPEN]: 409,
+  [ErrorCode.TASK_STATUS_INVALID_TRANSTION]: 409,
+} as const; */
