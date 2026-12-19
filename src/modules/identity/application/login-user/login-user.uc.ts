@@ -2,6 +2,7 @@ import { parseInput } from '../../../../core/shared/application/parse-input';
 import { ErrorCode } from '../../../../core/shared/domain/error-code';
 import { AppException } from '../../../../core/shared/domain/exception';
 import { Inject, Injectable } from '../../../../di';
+import { SESSION_TTL_MS } from '../../domain/session';
 
 import {
   IUserRepository,
@@ -28,7 +29,7 @@ export class LoginUser {
     )
       throw new AppException(ErrorCode.INVALID_CREDENTIALS);
 
-    const token = JwtUtil.sign({ id: user.id }, '60d');
+    const token = JwtUtil.sign({ id: user.id }, SESSION_TTL_MS);
     return { token };
   }
 }

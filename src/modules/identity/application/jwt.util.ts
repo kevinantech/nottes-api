@@ -1,6 +1,6 @@
 import jwt from 'jsonwebtoken';
 
-const _secret: string = <string>process.env.JWT_SECRET;
+const secret: string = <string>process.env.JWT_SECRET;
 
 export class JwtUtil {
   /**
@@ -9,8 +9,8 @@ export class JwtUtil {
    * @param secret defautl: process.env.JWT_SECRET
    * @returns
    */
-  static sign<T extends {}>(payload: T, expiration: string) {
-    return jwt.sign(payload, _secret, { expiresIn: expiration });
+  static sign<T extends {}>(payload: T, expiration: string | number) {
+    return jwt.sign(payload, secret, { expiresIn: expiration });
   }
 
   /**
@@ -19,6 +19,6 @@ export class JwtUtil {
    * @returns
    */
   static verify(token: string) {
-    return jwt.verify(token, _secret);
+    return jwt.verify(token, secret);
   }
 }
