@@ -2,13 +2,13 @@ import { requireAuth } from '../../../../apollo/middleware/requireAuth';
 import { container } from '../../../../di/container';
 import { Resolvers } from '../../../../types/__generated__/graphql';
 import { GetProfile } from '../../application/get-profile/get-profile.uc';
-import { SignIn } from '../../application/sign-in/sign-in.uc';
+import { Login } from '../../application/login/login.uc';
 import { SignUp } from '../../application/sign-up/sign-up.uc';
 import { UpdateProfile } from '../../application/update-profile/update-profile.uc';
 
 const service = {
   signUp: container.resolve(SignUp),
-  signIn: container.resolve(SignIn),
+  login: container.resolve(Login),
   getProfile: container.resolve(GetProfile),
   updateProfile: container.resolve(UpdateProfile),
 };
@@ -20,7 +20,7 @@ const identityResolver: Resolvers = {
     }),
   },
   Mutation: {
-    signIn: (parent, args) => service.signIn.execute(args),
+    login: (parent, args) => service.login.execute(args),
     signUp: (parent, args) => service.signUp.execute(args),
 
     updateProfile: requireAuth((parent, args, context) => {

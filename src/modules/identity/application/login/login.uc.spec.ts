@@ -7,10 +7,10 @@ import {
 } from '../../../../core/shared/domain/exception';
 import { User } from '../../domain/user';
 import { IUserRepository } from '../../domain/user.repository.interface';
-import { SignInInput } from './sign-in.schema';
-import { SignIn } from './sign-in.uc';
+import { LoginInput } from './login.schema';
+import { Login } from './login.uc';
 
-const validInput: SignInInput = {
+const validInput: LoginInput = {
   email: 'kevin@example.com',
   password: 'Password123',
 };
@@ -47,7 +47,7 @@ const setup = ({
   const signSpy = vi.spyOn(JwtUtil, 'sign').mockReturnValue(token);
 
   return {
-    useCase: new SignIn(userRepository),
+    useCase: new Login(userRepository),
     userRepository,
     compareSpy,
     signSpy,

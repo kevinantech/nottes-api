@@ -9,10 +9,10 @@ import {
   USER_REPOSITORY_TOKEN,
 } from '../../domain/user.repository.interface';
 import { PasswordUtil } from '../password.util';
-import { SignInSchema } from './sign-in.schema';
+import { LoginSchema } from './login.schema';
 
 @Injectable()
-export class SignIn {
+export class Login {
   constructor(
     @Inject(USER_REPOSITORY_TOKEN)
     private readonly userRepository: IUserRepository,
@@ -21,7 +21,7 @@ export class SignIn {
   ) {}
 
   public async execute(raw: unknown): Promise<{ token: string }> {
-    const input = parseInput(SignInSchema, raw);
+    const input = parseInput(LoginSchema, raw);
 
     const user = await this.userRepository.findByEmail(input.email);
     if (

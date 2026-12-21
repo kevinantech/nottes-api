@@ -1,7 +1,3 @@
-// ============================================================================
-// Constantes
-// ============================================================================
-
 /**
  * 30 días en milisegundos.
  */
@@ -56,8 +52,8 @@ export interface Session {
 }
 
 /**
- * Representa un refresh token individual de un solo uso dentro de una `Session`.
- * Al rotar no se borra el recurso, a su vez, se marca `usedAt` para poder detectar reúso.
+ * Representa un refresh token (de un solo uso) dentro de una `Session`.
+ * Al rotar no se borra, se marca `usedAt` para poder saber si se reúso.
  */
 export interface RefreshToken {
   id: string;
@@ -77,6 +73,8 @@ export interface RefreshToken {
 
   createdAt: Date;
 }
+
+// IMPORTANTE: De aquí hasta la parte inferior, esta todo activo y en producción, la parte superior es una proyección a futuro.
 
 // #region SessionIssuer --------------------------------------------------------------
 export const SESSION_ISSUER_TOKEN = Symbol('ISessionUser');

@@ -29,8 +29,9 @@ export class SignUp {
   async execute(raw: unknown): Promise<IssuedSession> {
     const { email, name, password } = parseInput(SignUpSchema, raw);
 
-    const exists = await this.userRepository.findByEmail(email);
-    if (exists) throw new AppException(ErrorCode.USER_ALREADY_EXISTS);
+    if (await this.userRepository.findByEmail(email)) {
+      throw new AppException(ErrorCode.EMAIL_ALREADY_REGISTERED);
+    }
 
     const user = UserFactory.create({
       name,

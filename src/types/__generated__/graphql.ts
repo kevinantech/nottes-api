@@ -44,8 +44,8 @@ export type Mutation = {
   createtTask: Task;
   deleteTask: Task;
   editProject: Project;
+  login: AuthPayload;
   reopenTask: Task;
-  signIn: AuthPayload;
   signUp: AuthPayload;
   updateProfile: User;
   updateTask: Task;
@@ -85,14 +85,14 @@ export type MutationEditProjectArgs = {
 };
 
 
-export type MutationReopenTaskArgs = {
-  id: Scalars['ID']['input'];
+export type MutationLoginArgs = {
+  email: Scalars['String']['input'];
+  password: Scalars['String']['input'];
 };
 
 
-export type MutationSignInArgs = {
-  email: Scalars['String']['input'];
-  password: Scalars['String']['input'];
+export type MutationReopenTaskArgs = {
+  id: Scalars['ID']['input'];
 };
 
 
@@ -303,8 +303,8 @@ export type MutationResolvers<ContextType = Context, ParentType extends Resolver
   createtTask?: Resolver<ResolversTypes['Task'], ParentType, ContextType, RequireFields<MutationCreatetTaskArgs, 'input'>>;
   deleteTask?: Resolver<ResolversTypes['Task'], ParentType, ContextType, RequireFields<MutationDeleteTaskArgs, 'id'>>;
   editProject?: Resolver<ResolversTypes['Project'], ParentType, ContextType, RequireFields<MutationEditProjectArgs, 'id'>>;
+  login?: Resolver<ResolversTypes['AuthPayload'], ParentType, ContextType, RequireFields<MutationLoginArgs, 'email' | 'password'>>;
   reopenTask?: Resolver<ResolversTypes['Task'], ParentType, ContextType, RequireFields<MutationReopenTaskArgs, 'id'>>;
-  signIn?: Resolver<ResolversTypes['AuthPayload'], ParentType, ContextType, RequireFields<MutationSignInArgs, 'email' | 'password'>>;
   signUp?: Resolver<ResolversTypes['AuthPayload'], ParentType, ContextType, RequireFields<MutationSignUpArgs, 'email' | 'name' | 'password'>>;
   updateProfile?: Resolver<ResolversTypes['User'], ParentType, ContextType, RequireFields<MutationUpdateProfileArgs, 'name'>>;
   updateTask?: Resolver<ResolversTypes['Task'], ParentType, ContextType, RequireFields<MutationUpdateTaskArgs, 'input'>>;
