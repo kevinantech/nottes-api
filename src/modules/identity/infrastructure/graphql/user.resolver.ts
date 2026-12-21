@@ -2,13 +2,13 @@ import { requireAuth } from '../../../../apollo/middleware/requireAuth';
 import { container } from '../../../../di/container';
 import { Resolvers } from '../../../../types/__generated__/graphql';
 import { GetProfile } from '../../application/get-profile/get-profile.uc';
-import { LoginUser } from '../../application/login-user/login-user.uc';
-import { RegisterUser } from '../../application/register-user/register-user.uc';
+import { SignIn } from '../../application/sign-in/sign-in.uc';
+import { SignUp } from '../../application/sign-up/sign-up.uc';
 import { UpdateProfile } from '../../application/update-profile/update-profile.uc';
 
 const service = {
-  register: container.resolve(RegisterUser),
-  loginUser: container.resolve(LoginUser),
+  signUp: container.resolve(SignUp),
+  signIn: container.resolve(SignIn),
   getProfile: container.resolve(GetProfile),
   updateProfile: container.resolve(UpdateProfile),
 };
@@ -16,19 +16,15 @@ const service = {
 const identityResolver: Resolvers = {
   Query: {
     me: requireAuth((parent, args, context) => {
-      return service.getProfile.execute(context.user.id);
+      return service.getProfile.execute(context.session?.userId);
     }),
   },
   Mutation: {
-    loginUser: (parent, args) => service.loginUser.execute(args),
-
-    registerUser: async (parent, args) => {
-      await service.register.execute(args);
-      return true;
-    },
+    signIn: (parent, args) => service.signIn.execute(args),
+    signUp: (parent, args) => service.signUp.execute(args),
 
     updateProfile: requireAuth((parent, args, context) => {
-      return service.updateProfile.execute(context.user.id, args);
+      return service.updateProfile.execute(context.session.userId, args);
     }),
   },
 };

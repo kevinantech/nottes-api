@@ -44,9 +44,9 @@ export type Mutation = {
   createtTask: Task;
   deleteTask: Task;
   editProject: Project;
-  loginUser: AuthPayload;
-  registerUser: Response;
   reopenTask: Task;
+  signIn: AuthPayload;
+  signUp: AuthPayload;
   updateProfile: User;
   updateTask: Task;
 };
@@ -85,22 +85,21 @@ export type MutationEditProjectArgs = {
 };
 
 
-export type MutationLoginUserArgs = {
+export type MutationReopenTaskArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationSignInArgs = {
   email: Scalars['String']['input'];
   password: Scalars['String']['input'];
 };
 
 
-export type MutationRegisterUserArgs = {
-  confirmPassword: Scalars['String']['input'];
+export type MutationSignUpArgs = {
   email: Scalars['String']['input'];
   name: Scalars['String']['input'];
   password: Scalars['String']['input'];
-};
-
-
-export type MutationReopenTaskArgs = {
-  id: Scalars['ID']['input'];
 };
 
 
@@ -135,11 +134,6 @@ export type QueryProjectTasksArgs = {
   filter?: InputMaybe<TaskFilterInput>;
   limit?: InputMaybe<Scalars['Int']['input']>;
   projectId: Scalars['ID']['input'];
-};
-
-export type Response = {
-  __typename?: 'Response';
-  success: Scalars['Boolean']['output'];
 };
 
 export type Task = {
@@ -182,12 +176,9 @@ export type UpdateTaskInput = {
 
 export type User = {
   __typename?: 'User';
-  createdAt: Scalars['String']['output'];
   email: Scalars['String']['output'];
   id: Scalars['ID']['output'];
-  membershipCount: Scalars['Int']['output'];
   name: Scalars['String']['output'];
-  role: Scalars['String']['output'];
 };
 
 
@@ -273,7 +264,6 @@ export type ResolversTypes = {
   Mutation: ResolverTypeWrapper<Record<PropertyKey, never>>;
   Project: ResolverTypeWrapper<Partial<Project>>;
   Query: ResolverTypeWrapper<Record<PropertyKey, never>>;
-  Response: ResolverTypeWrapper<Partial<Response>>;
   String: ResolverTypeWrapper<Partial<Scalars['String']['output']>>;
   Task: ResolverTypeWrapper<Partial<Task>>;
   TaskFilterInput: ResolverTypeWrapper<Partial<TaskFilterInput>>;
@@ -294,7 +284,6 @@ export type ResolversParentTypes = {
   Mutation: Record<PropertyKey, never>;
   Project: Partial<Project>;
   Query: Record<PropertyKey, never>;
-  Response: Partial<Response>;
   String: Partial<Scalars['String']['output']>;
   Task: Partial<Task>;
   TaskFilterInput: Partial<TaskFilterInput>;
@@ -314,9 +303,9 @@ export type MutationResolvers<ContextType = Context, ParentType extends Resolver
   createtTask?: Resolver<ResolversTypes['Task'], ParentType, ContextType, RequireFields<MutationCreatetTaskArgs, 'input'>>;
   deleteTask?: Resolver<ResolversTypes['Task'], ParentType, ContextType, RequireFields<MutationDeleteTaskArgs, 'id'>>;
   editProject?: Resolver<ResolversTypes['Project'], ParentType, ContextType, RequireFields<MutationEditProjectArgs, 'id'>>;
-  loginUser?: Resolver<ResolversTypes['AuthPayload'], ParentType, ContextType, RequireFields<MutationLoginUserArgs, 'email' | 'password'>>;
-  registerUser?: Resolver<ResolversTypes['Response'], ParentType, ContextType, RequireFields<MutationRegisterUserArgs, 'confirmPassword' | 'email' | 'name' | 'password'>>;
   reopenTask?: Resolver<ResolversTypes['Task'], ParentType, ContextType, RequireFields<MutationReopenTaskArgs, 'id'>>;
+  signIn?: Resolver<ResolversTypes['AuthPayload'], ParentType, ContextType, RequireFields<MutationSignInArgs, 'email' | 'password'>>;
+  signUp?: Resolver<ResolversTypes['AuthPayload'], ParentType, ContextType, RequireFields<MutationSignUpArgs, 'email' | 'name' | 'password'>>;
   updateProfile?: Resolver<ResolversTypes['User'], ParentType, ContextType, RequireFields<MutationUpdateProfileArgs, 'name'>>;
   updateTask?: Resolver<ResolversTypes['Task'], ParentType, ContextType, RequireFields<MutationUpdateTaskArgs, 'input'>>;
 };
@@ -333,10 +322,6 @@ export type ProjectResolvers<ContextType = Context, ParentType extends Resolvers
 export type QueryResolvers<ContextType = Context, ParentType extends ResolversParentTypes['Query'] = ResolversParentTypes['Query']> = {
   me?: Resolver<ResolversTypes['User'], ParentType, ContextType>;
   projectTasks?: Resolver<ResolversTypes['TaskPage'], ParentType, ContextType, RequireFields<QueryProjectTasksArgs, 'limit' | 'projectId'>>;
-};
-
-export type ResponseResolvers<ContextType = Context, ParentType extends ResolversParentTypes['Response'] = ResolversParentTypes['Response']> = {
-  success?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
 };
 
 export type TaskResolvers<ContextType = Context, ParentType extends ResolversParentTypes['Task'] = ResolversParentTypes['Task']> = {
@@ -362,12 +347,9 @@ export type TaskPageResolvers<ContextType = Context, ParentType extends Resolver
 };
 
 export type UserResolvers<ContextType = Context, ParentType extends ResolversParentTypes['User'] = ResolversParentTypes['User']> = {
-  createdAt?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   email?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  membershipCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  role?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
 };
 
 export type Resolvers<ContextType = Context> = {
@@ -375,7 +357,6 @@ export type Resolvers<ContextType = Context> = {
   Mutation?: MutationResolvers<ContextType>;
   Project?: ProjectResolvers<ContextType>;
   Query?: QueryResolvers<ContextType>;
-  Response?: ResponseResolvers<ContextType>;
   Task?: TaskResolvers<ContextType>;
   TaskPage?: TaskPageResolvers<ContextType>;
   User?: UserResolvers<ContextType>;

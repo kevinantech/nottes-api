@@ -13,12 +13,7 @@ type Query {
 }
 
 type Mutation {
-  registerUser(
-    name: String!
-    email: String!
-    password: String!
-    confirmPassword: String!
-  ): Boolean!
-  loginUser(email: String!, password: String!): AuthPayload!
+  signIn(email: String!, password: String!): AuthPayload!
+  signUp(name: String!, email: String!, password: String!): AuthPayload!
   updateProfile(name: String!): User!
 }

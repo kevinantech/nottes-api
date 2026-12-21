@@ -2,25 +2,26 @@ import { parseInput } from '../../../../core/shared/application/parse-input';
 import { ErrorCode } from '../../../../core/shared/domain/error-code';
 import { AppException } from '../../../../core/shared/domain/exception';
 import { Inject, Injectable } from '../../../../di';
-import { SESSION_TTL_MS } from '../../domain/session';
+import { ISessionIssuer, SESSION_ISSUER_TOKEN } from '../../domain/session';
 
 import {
   IUserRepository,
   USER_REPOSITORY_TOKEN,
 } from '../../domain/user.repository.interface';
-import { JwtUtil } from '../jwt.util';
 import { PasswordUtil } from '../password.util';
-import { LoginUserSchema } from './login-user.schema';
+import { SignInSchema } from './sign-in.schema';
 
 @Injectable()
-export class LoginUser {
+export class SignIn {
   constructor(
     @Inject(USER_REPOSITORY_TOKEN)
     private readonly userRepository: IUserRepository,
+    @Inject(SESSION_ISSUER_TOKEN)
+    private readonly sessionIssuer: ISessionIssuer,
   ) {}
 
   public async execute(raw: unknown): Promise<{ token: string }> {
-    const input = parseInput(LoginUserSchema, raw);
+    const input = parseInput(SignInSchema, raw);
 
     const user = await this.userRepository.findByEmail(input.email);
     if (
@@ -29,7 +30,6 @@ export class LoginUser {
     )
       throw new AppException(ErrorCode.INVALID_CREDENTIALS);
 
-    const token = JwtUtil.sign({ id: user.id }, SESSION_TTL_MS);
-    return { token };
+    return this.sessionIssuer.issue(user.id);
   }
 }

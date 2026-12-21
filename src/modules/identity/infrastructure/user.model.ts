@@ -25,6 +25,10 @@ const UserSchema = new Schema<User>(
       type: Date,
       required: true,
     },
+    emailVerifiedAt: {
+      type: Date,
+      default: null,
+    },
   },
   {
     versionKey: false,

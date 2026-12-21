@@ -7,14 +7,13 @@ import {
 } from '../../../../core/shared/domain/exception';
 import { User } from '../../domain/user';
 import { IUserRepository } from '../../domain/user.repository.interface';
-import { RegisterUserInput } from './register-user.schema';
-import { RegisterUser } from './register-user.uc';
+import { SignUpInput } from './sign-up.schema';
+import { SignUp } from './sign-up.uc';
 
-const validInput: RegisterUserInput = {
+const validInput: SignUpInput = {
   name: 'Kevin Gomez',
   email: 'kevin@example.com',
   password: 'Password123',
-  confirmPassword: 'Password123',
 };
 
 /**
@@ -38,7 +37,7 @@ const setup = ({
   vi.spyOn(Logger, 'info').mockImplementation(() => Logger);
 
   return {
-    useCase: new RegisterUser(userRepository),
+    useCase: new SignUp(userRepository),
     userRepository,
     genSaltSpy,
   };

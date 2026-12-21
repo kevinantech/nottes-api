@@ -2,9 +2,15 @@
 // Constantes
 // ============================================================================
 
-export const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 30; // 30 días
+/**
+ * 30 días en milisegundos.
+ */
+export const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 30;
 
-export const REFRESH_TOKEN_TTL_MS = 1000 * 60 * 60 * 24 * 7; // 7 días
+/**
+ * 7 días en milisegundos.
+ */
+export const REFRESH_TOKEN_TTL_MS = 1000 * 60 * 60 * 24 * 7;
 
 /**
  * Calcula la expiración del siguiente refresh token durante una rotación.
@@ -34,7 +40,7 @@ export function calculateCookieMaxAgeMs(
 // ============================================================================
 
 /**
- * Representa una sesión lógica completa (un login en un navegador o dispositivo).
+ * Representa una sesión lógica completa (un inicio de sesión en un navegador o dispositivo).
  * Agrupa todos los refresh tokens rotados nacidos de ese inicio de sesión.
  */
 export interface Session {
@@ -56,9 +62,7 @@ export interface Session {
 export interface RefreshToken {
   id: string;
 
-  /**
-   * Permite localizar la sesión para validar `revokedAt` o revocarla ante reúso.
-   */
+  /** Permite localizar la sesión para validar `revokedAt` o revocarla ante reúso. */
   sessionId: string;
 
   tokenHash: string;
@@ -73,3 +77,29 @@ export interface RefreshToken {
 
   createdAt: Date;
 }
+
+// #region SessionIssuer --------------------------------------------------------------
+export const SESSION_ISSUER_TOKEN = Symbol('ISessionUser');
+
+export interface IssuedSession {
+  token: string;
+}
+
+export interface ISessionIssuer {
+  issue(userId: string): Promise<IssuedSession>;
+}
+// #endregion ---------------------------------------------------------------------------
+
+// #region SessionVerifier --------------------------------------------------------------
+export const SESSION_VERIFIER_TOKEN = Symbol('ISessionVerifier');
+
+export interface VerifiedSession {
+  userId: string;
+}
+
+export interface ISessionVerifier {
+  /** Devuelve la sesión, o `null` si el token es inválido o expiró. */
+  verify(token: string): Promise<VerifiedSession | null>;
+}
+
+// #endregion ---------------------------------------------------------------------------

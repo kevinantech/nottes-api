@@ -2,9 +2,9 @@ import 'reflect-metadata'; // No remover, el contenedor de dependencias depende 
 import { ApolloServer } from '@apollo/server';
 import { startStandaloneServer } from '@apollo/server/standalone';
 import dotenv from 'dotenv';
-import { validateToken } from './apollo/context';
+import { createContext } from './apollo/context';
 import formatError from './apollo/formatError';
-import { errorHttpStatusPlugin, errorLoggerPlugin } from './apollo/plugin';
+import { errorLoggerPlugin } from './apollo/plugin';
 import schema from './apollo/schema';
 import { connectDatabase } from './config/database';
 dotenv.config();
@@ -29,15 +29,13 @@ const bootstrap = async () => {
   connectDatabase();
   const server = new ApolloServer({
     schema,
-    plugins: [errorHttpStatusPlugin, errorLoggerPlugin],
+    plugins: [errorLoggerPlugin],
     formatError,
   });
 
   const { url } = await startStandaloneServer(server, {
     listen: { port: parseInt(process.env.APP_PORT ?? '4000') },
-    context: async ({ req }) => ({
-      user: validateToken(req.headers.authorization),
-    }),
+    context: createContext,
   });
   console.log(`🚀  Server ready at: ${url}`);
 };

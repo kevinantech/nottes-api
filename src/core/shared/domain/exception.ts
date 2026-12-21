@@ -31,6 +31,6 @@ export class AppException extends Error {
 
 export class ValidationException extends AppException {
   constructor(public readonly issues: FieldError[]) {
-    super(ErrorCode.VALIDATION_FAILED);
+    super(ErrorCode.VALIDATION_FAILED, { issues });
   }
 }

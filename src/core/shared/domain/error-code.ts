@@ -5,6 +5,7 @@ export const ErrorCode = {
   UNEXPECTED_ERROR: 'UNEXPECTED_ERROR',
 
   // Identity
+  UNAUTHENTICATED: 'unauthenticated',
   INVALID_CREDENTIALS: 'invalid_credentials',
   USER_ALREADY_EXISTS: 'USER_ALREADY_EXISTS',
   USER_NOT_FOUND: 'USER_NOT_FOUND',

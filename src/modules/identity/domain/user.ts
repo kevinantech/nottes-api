@@ -6,6 +6,7 @@ export interface User {
   email: string;
   password_hash: string;
   createdAt: Date;
+  emailVerifiedAt: Date | null;
 }
 
 export type CreateUserInput = Pick<User, 'name' | 'email' | 'password_hash'>;
@@ -19,6 +20,7 @@ export class UserFactory {
       name,
       email,
       password_hash,
+      emailVerifiedAt: null,
       createdAt: new Date(),
     };
   }
