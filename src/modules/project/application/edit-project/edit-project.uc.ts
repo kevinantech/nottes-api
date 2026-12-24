@@ -2,14 +2,17 @@ import { parseInput } from '../../../../core/application/parse-input';
 import { ErrorCode } from '../../../../core/domain/error-code';
 import { AppException } from '../../../../core/domain/exception';
 import { Inject, Injectable } from '../../../../di';
-import { IProjectRepository } from '../../domain/project.repository.interface';
+import {
+  IProjectRepository,
+  PROJECT_REPOSITORY_TOKEN,
+} from '../../domain/project.repository.interface';
 import { ProjectMapper, ProjectResponse } from '../shared/project.mapper';
 import { UpdateProjectSchema } from './edit-project.schema';
 
 @Injectable()
 export class EditProject {
   constructor(
-    @Inject('IProjectRepository')
+    @Inject(PROJECT_REPOSITORY_TOKEN)
     private readonly projectRepository: IProjectRepository,
   ) {}
 

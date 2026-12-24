@@ -8,7 +8,7 @@ export abstract class Entity {
   }
 
   get domainEvents(): ReadonlyArray<DomainEvent> {
-    return this._domainEvents;
+    return [...this._domainEvents];
   }
 
   clearDomainEvents(): void {

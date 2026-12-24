@@ -1,14 +1,17 @@
 import { parseInput } from '../../../../core/application/parse-input';
 import { Inject, Injectable } from '../../../../di';
 import { Project } from '../../domain/project';
-import { IProjectRepository } from '../../domain/project.repository.interface';
+import {
+  IProjectRepository,
+  PROJECT_REPOSITORY_TOKEN,
+} from '../../domain/project.repository.interface';
 import { ProjectMapper, ProjectResponse } from '../shared/project.mapper';
 import { CreateProjectSchema } from './create-project.schema';
 
 @Injectable()
 export class CreateProject {
   constructor(
-    @Inject('IProjectRepository')
+    @Inject(PROJECT_REPOSITORY_TOKEN)
     private readonly projectRepository: IProjectRepository,
   ) {}
 

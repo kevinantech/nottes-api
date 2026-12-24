@@ -4,27 +4,27 @@ import { ProjectPermission } from './project-permission';
 const ROLE_PERMISSIONS: Record<ProjectRole, ReadonlySet<ProjectPermission>> = {
   [ProjectRole.OWNER]: new Set([
     ProjectPermission.PROJECT_UPDATE,
-    ProjectPermission.PROJECT_DELETE,
-    ProjectPermission.TASK_CREATE,
+    ProjectPermission.PROJECT_ARCHIVE,
+    /* ProjectPermission.TASK_CREATE,
     ProjectPermission.TASK_UPDATE,
     ProjectPermission.TASK_DELETE,
     ProjectPermission.MEMBER_ADD,
     ProjectPermission.MEMBER_REMOVE,
-    ProjectPermission.MEMBER_UPDATE_ROLE,
+    ProjectPermission.MEMBER_UPDATE_ROLE, */
   ]),
   [ProjectRole.ADMIN]: new Set([
-    ProjectPermission.PROJECT_LEAVE,
+    /* ProjectPermission.PROJECT_LEAVE,
     ProjectPermission.TASK_CREATE,
     ProjectPermission.TASK_UPDATE,
     ProjectPermission.TASK_DELETE,
     ProjectPermission.MEMBER_ADD,
     ProjectPermission.MEMBER_REMOVE,
-    ProjectPermission.MEMBER_UPDATE_ROLE,
+    ProjectPermission.MEMBER_UPDATE_ROLE, */
   ]),
   [ProjectRole.MEMBER]: new Set([
-    ProjectPermission.PROJECT_LEAVE,
+    /* ProjectPermission.PROJECT_LEAVE,
     ProjectPermission.TASK_CREATE,
-    ProjectPermission.TASK_UPDATE,
+    ProjectPermission.TASK_UPDATE, */
   ]),
 };
 

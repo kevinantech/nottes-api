@@ -1,6 +1,6 @@
 export const ProjectPermission = {
   PROJECT_UPDATE: 'project:update',
-  /* PROJECT_DELETE: 'project:delete', */
+  PROJECT_ARCHIVE: 'project.archive',
   /* PROJECT_LEAVE: 'project:leave', */
   /* TASK_CREATE: 'task:create', */
   /* TASK_UPDATE: 'task:update', */

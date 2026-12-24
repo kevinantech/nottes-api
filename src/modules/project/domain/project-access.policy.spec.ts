@@ -1,15 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { MemberRole } from '../../../../.outdated/core/_project/domain/member/member-role.enum';
-import {
-  ProjectAccessPolicy,
-  ProjectPermission,
-} from './project-access.policy';
+import { ProjectAccessPolicy } from './project-access.policy';
+import { ProjectPermission } from './project-permission';
 
 // Matriz de casos de permisos por rol: [Rol del actor, permiso, resultado esperado]
 const canCases: Array<[MemberRole | null, ProjectPermission, boolean]> = [
   // OWNER
   [MemberRole.OWNER, ProjectPermission.PROJECT_UPDATE, true],
-  [MemberRole.OWNER, ProjectPermission.PROJECT_DELETE, true],
+  [MemberRole.OWNER, ProjectPermission.PROJECT_ARCHIVE, true],
+
   [MemberRole.OWNER, ProjectPermission.PROJECT_LEAVE, false],
   [MemberRole.OWNER, ProjectPermission.TASK_CREATE, true],
   [MemberRole.OWNER, ProjectPermission.TASK_UPDATE, true],
@@ -20,7 +19,7 @@ const canCases: Array<[MemberRole | null, ProjectPermission, boolean]> = [
 
   // ADMIN
   [MemberRole.ADMIN, ProjectPermission.PROJECT_UPDATE, false],
-  [MemberRole.ADMIN, ProjectPermission.PROJECT_DELETE, false],
+  [MemberRole.ADMIN, ProjectPermission.PROJECT_ARCHIVE, false],
   [MemberRole.ADMIN, ProjectPermission.PROJECT_LEAVE, true],
   [MemberRole.ADMIN, ProjectPermission.TASK_CREATE, true],
   [MemberRole.ADMIN, ProjectPermission.TASK_UPDATE, true],
@@ -31,7 +30,7 @@ const canCases: Array<[MemberRole | null, ProjectPermission, boolean]> = [
 
   // MEMBER
   [MemberRole.MEMBER, ProjectPermission.PROJECT_UPDATE, false],
-  [MemberRole.MEMBER, ProjectPermission.PROJECT_DELETE, false],
+  [MemberRole.MEMBER, ProjectPermission.PROJECT_ARCHIVE, false],
   [MemberRole.MEMBER, ProjectPermission.PROJECT_LEAVE, true],
   [MemberRole.MEMBER, ProjectPermission.TASK_CREATE, true],
   [MemberRole.MEMBER, ProjectPermission.TASK_UPDATE, true],
@@ -40,20 +39,9 @@ const canCases: Array<[MemberRole | null, ProjectPermission, boolean]> = [
   [MemberRole.MEMBER, ProjectPermission.MEMBER_REMOVE, false],
   [MemberRole.MEMBER, ProjectPermission.MEMBER_UPDATE_ROLE, false],
 
-  // VIEWER
-  [MemberRole.VIEWER, ProjectPermission.PROJECT_UPDATE, false],
-  [MemberRole.VIEWER, ProjectPermission.PROJECT_DELETE, false],
-  [MemberRole.VIEWER, ProjectPermission.PROJECT_LEAVE, true],
-  [MemberRole.VIEWER, ProjectPermission.TASK_CREATE, false],
-  [MemberRole.VIEWER, ProjectPermission.TASK_UPDATE, false],
-  [MemberRole.VIEWER, ProjectPermission.TASK_DELETE, false],
-  [MemberRole.VIEWER, ProjectPermission.MEMBER_ADD, false],
-  [MemberRole.VIEWER, ProjectPermission.MEMBER_REMOVE, false],
-  [MemberRole.VIEWER, ProjectPermission.MEMBER_UPDATE_ROLE, false],
-
   // null (sin membresía)
   [null, ProjectPermission.PROJECT_UPDATE, false],
-  [null, ProjectPermission.PROJECT_DELETE, false],
+  [null, ProjectPermission.PROJECT_ARCHIVE, false],
   [null, ProjectPermission.PROJECT_LEAVE, false],
   [null, ProjectPermission.TASK_CREATE, false],
   [null, ProjectPermission.TASK_UPDATE, false],

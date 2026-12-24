@@ -2,10 +2,12 @@ import { v4 as uuid } from 'uuid';
 import { checkRule } from '../../../core/domain/business-rule';
 import { Entity } from '../../../core/domain/entity';
 import { ProjectCreatedDomainEvent } from './events/project-created.event';
+import { ProjectUpdatedEventDomain } from './events/project-updated.event';
 import { ProjectMember, ProjectRole } from './project-member';
 import { ProjectPermission } from './project-permission';
 import { ActiveProjectLimitPerUserRule } from './rules/active-project-limit-per-user.rule';
 import { ActorMustHavePermissionRule } from './rules/actor-must-have-permission.rule';
+import { ArchivedProjectDomainEvent } from './events/archived-project.event';
 
 /** @internal */
 type CreateProjectInput = {
@@ -96,14 +98,43 @@ export class Project extends Entity {
       ),
     );
 
-    if (Object.values(input).every((v) => v === undefined)) {
-      throw new Error('Fields to update not provided');
+    const changes: (keyof UpdateProjectInfoInput)[] = [];
+
+    if (input.title !== undefined && input.title !== this.title) {
+      this._title = input.title;
+      changes.push('title');
     }
 
-    if (input.title !== undefined) this._title = input.title;
-    if (input.description !== undefined) this._description = input.description;
+    if (
+      input.description !== undefined &&
+      input.description !== this.description
+    ) {
+      this._description = input.description;
+      changes.push('description');
+    }
 
-    this.addDomainEvent();
+    // Evitar agregar el evento si no hubo cambios reales.
+    if (changes.length === 0) return;
+
+    this.addDomainEvent(
+      new ProjectUpdatedEventDomain(this.id, context.actor.id, changes),
+    );
+  }
+
+  public archive(actor: ProjectMember) {
+    checkRule(
+      new ActorMustHavePermissionRule(
+        actor.role,
+        ProjectPermission.PROJECT_ARCHIVE,
+      ),
+    );
+
+    // Evitar agregar el evento si ya fue archivado anteriormente.
+    if (this.archivedAt) return;
+
+    this._archivedAt = new Date();
+
+    this.addDomainEvent(new ArchivedProjectDomainEvent(this.id));
   }
 
   public static fromPersistence(persisted: PersistedProject): Project {
