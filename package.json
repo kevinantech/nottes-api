@@ -8,9 +8,6 @@
     "dev": "tsx watch --env-file=.env src/index.ts",
     "test": "vitest run",
     "test:watch": "vitest",
-    "seed": "tsx scripts/seed.ts",
-    "backfill:members": "tsx scripts/backfill-project-members.ts",
-    "auser": "tsx scripts/auser.ts",
     "codegen": "graphql-codegen --config codegen.ts"
   },
   "keywords": [],
