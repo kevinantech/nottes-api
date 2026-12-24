@@ -7,7 +7,7 @@ import { ProjectMember, ProjectRole } from './project-member';
 import { ProjectPermission } from './project-permission';
 import { ActiveProjectLimitPerUserRule } from './rules/active-project-limit-per-user.rule';
 import { ActorMustHavePermissionRule } from './rules/actor-must-have-permission.rule';
-import { ArchivedProjectDomainEvent } from './events/archived-project.event';
+import { ProjectArchivedDomainEvent } from './events/project-archived.event';
 
 /** @internal */
 type CreateProjectInput = {
@@ -134,7 +134,7 @@ export class Project extends Entity {
 
     this._archivedAt = new Date();
 
-    this.addDomainEvent(new ArchivedProjectDomainEvent(this.id));
+    this.addDomainEvent(new ProjectArchivedDomainEvent(this.id));
   }
 
   public static fromPersistence(persisted: PersistedProject): Project {
