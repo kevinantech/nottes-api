@@ -15,9 +15,6 @@
   "tsc-alias": {
     "resolveFullPaths": true
   },
-  "include": [
-    "src/**/*.ts",
-    "src/core/project/application/project/edit-project"
-  ]
+  "include": ["src/**/*.ts", "src/modules/project/application/edit-project"]
 }
 

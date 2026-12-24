@@ -4,7 +4,7 @@ import Logger from '../../../../config/logger';
 import {
   AppException,
   ValidationException,
-} from '../../../../core/shared/domain/exception';
+} from '../../../../../.outdated/core/_shared/domain/exception';
 import { User } from '../../domain/user';
 import { IUserRepository } from '../../domain/user.repository.interface';
 import { SignUpInput } from './sign-up.schema';
@@ -90,7 +90,7 @@ it('hashes password and persist the new user with default values', async () => {
     createdAt: expect.any(Date),
   });
 
-  expect(bcrypt.compareSync(validInput.password, savedUser.password_hash)).toBe(
+  expect(bcrypt.compareSync(validInput.password, savedUser.passwordHash)).toBe(
     true,
   );
 });

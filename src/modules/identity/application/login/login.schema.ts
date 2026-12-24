@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { EmailSchema } from '../email.schema';
+import { EmailSchema } from '../shared/email.schema';
 
 export const LoginSchema = z.object({
   email: EmailSchema,

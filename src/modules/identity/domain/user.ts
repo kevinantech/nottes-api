@@ -4,22 +4,25 @@ export interface User {
   id: string;
   name: string;
   email: string;
-  password_hash: string;
+
+  /** @internal Solo para autenticación. Nunca exponer en responses. */
+  passwordHash: string;
+
   createdAt: Date;
   emailVerifiedAt: Date | null;
 }
 
-export type CreateUserInput = Pick<User, 'name' | 'email' | 'password_hash'>;
+export type CreateUserInput = Pick<User, 'name' | 'email' | 'passwordHash'>;
 
 export class UserFactory {
   private constructor() {}
 
-  static create({ name, email, password_hash }: CreateUserInput): User {
+  static create({ name, email, passwordHash }: CreateUserInput): User {
     return {
       id: uuid(),
       name,
       email,
-      password_hash,
+      passwordHash,
       emailVerifiedAt: null,
       createdAt: new Date(),
     };

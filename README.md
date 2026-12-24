@@ -1,3 +1,11 @@
+### Problema
+
+Se desea construir un prototipo de una aplicación para la gestión de tareas en proyectos.
+
+La aplicación debe permitir a los usuarios registrarse e iniciar sesión.
+
+Para esta primera fase los usuarios pueden estar ligado en un maximo de 5 proyectos activos (sin importar si son los owner o simples miembros), los proyectos pueden tener dos tipos de miembros, un miembro normal el cual puede tener acceso a las tareas del proyectoo ...
+
 ### Configuración Variables de Entorno
 
 #### 1. Crear el Custom Role en MongoDB Atlas

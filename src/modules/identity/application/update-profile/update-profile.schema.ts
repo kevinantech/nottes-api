@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { NameSchema } from '../name.schema';
+import { NameSchema } from '../shared/name.schema';
 
 /**
  * Actualmente solo se permite actualizar el nombre del perfil.

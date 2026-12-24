@@ -1,5 +1,5 @@
-import { ErrorCode } from '../../core/shared/domain/error-code';
-import { AppException } from '../../core/shared/domain/exception';
+import { ErrorCode } from '../../core/domain/error-code';
+import { AppException } from '../../core/domain/exception';
 import type { ResolverFn } from '../../types/__generated__/graphql';
 import type { AuthenticatedContext, Context } from '../context';
 

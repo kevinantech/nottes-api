@@ -7,19 +7,8 @@ import formatError from './apollo/formatError';
 import { errorLoggerPlugin } from './apollo/plugin';
 import schema from './apollo/schema';
 import { connectDatabase } from './config/database';
+import { env } from './config/env';
 dotenv.config();
-
-if (!process.env.APP_PORT) {
-  throw new Error('APP_PORT no está definido en las variables de entorno');
-}
-
-if (!process.env.MONGODB_URI) {
-  throw new Error('MONGODB_URI no está definido en las variables de entorno');
-}
-
-if (!process.env.JWT_SECRET) {
-  throw new Error('JWT_SECRET no está definido en las variables de entorno');
-}
 
 /**
  * Getting Started
@@ -34,7 +23,7 @@ const bootstrap = async () => {
   });
 
   const { url } = await startStandaloneServer(server, {
-    listen: { port: parseInt(process.env.APP_PORT ?? '4000') },
+    listen: { port: parseInt(env.APP_PORT) },
     context: createContext,
   });
   console.log(`🚀  Server ready at: ${url}`);

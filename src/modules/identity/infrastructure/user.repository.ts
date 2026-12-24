@@ -1,6 +1,6 @@
 import { mongo } from 'mongoose';
-import { ErrorCode } from '../../../core/shared/domain/error-code';
-import { AppException } from '../../../core/shared/domain/exception';
+import { ErrorCode } from '../../../core/domain/error-code';
+import { AppException } from '../../../core/domain/exception';
 import { Injectable } from '../../../di';
 import { User } from '../domain/user';
 import {

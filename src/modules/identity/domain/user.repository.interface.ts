@@ -3,7 +3,7 @@ import { User } from './user';
 export const USER_REPOSITORY_TOKEN = Symbol('IUserRepository');
 
 export type MutableUser = Partial<
-  Pick<User, 'name' | 'email' | 'password_hash'>
+  Pick<User, 'name' | 'email' | 'passwordHash'>
 >;
 
 export interface IUserRepository {

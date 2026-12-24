@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
 import dns from 'dns';
+import { env } from './env';
 dotenv.config();
 
 async function connectDatabase(): Promise<void> {
@@ -15,9 +16,7 @@ async function connectDatabase(): Promise<void> {
       mongoose.set('debug', true);
     }
 
-    const uri = <string>process.env.MONGODB_URI;
-
-    await mongoose.connect(uri);
+    await mongoose.connect(env.MONGODB_URI);
   } catch (error) {
     console.log(error);
     process.exit(1);

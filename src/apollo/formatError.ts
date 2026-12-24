@@ -1,7 +1,7 @@
 import { ApolloServerOptions, BaseContext } from '@apollo/server';
 import { GraphQLError } from 'graphql';
-import { ErrorCode } from '../core/shared/domain/error-code';
-import { AppException } from '../core/shared/domain/exception';
+import { ErrorCode } from '../core/domain/error-code';
+import { AppException } from '../core/domain/exception';
 
 /**
  * Normaliza el código de error a un mensaje humanamente legible.

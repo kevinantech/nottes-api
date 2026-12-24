@@ -17,7 +17,7 @@ const UserSchema = new Schema<User>(
       unique: true,
       required: true,
     },
-    password_hash: {
+    passwordHash: {
       type: String,
       required: true,
     },

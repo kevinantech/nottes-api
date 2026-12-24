@@ -1,7 +1,6 @@
-import Logger from '../../../../config/logger';
-import { parseInput } from '../../../../core/shared/application/parse-input';
-import { ErrorCode } from '../../../../core/shared/domain/error-code';
-import { AppException } from '../../../../core/shared/domain/exception';
+import { parseInput } from '../../../../core/application/parse-input';
+import { ErrorCode } from '../../../../core/domain/error-code';
+import { AppException } from '../../../../core/domain/exception';
 import { Inject, Injectable } from '../../../../di';
 import {
   ISessionIssuer,
@@ -13,7 +12,7 @@ import {
   IUserRepository,
   USER_REPOSITORY_TOKEN,
 } from '../../domain/user.repository.interface';
-import { PasswordUtil } from '../password.util';
+import { PasswordUtil } from '../shared/password.util';
 import { SignUpSchema } from './sign-up.schema';
 
 @Injectable()
@@ -36,7 +35,7 @@ export class SignUp {
     const user = UserFactory.create({
       name,
       email,
-      password_hash: await PasswordUtil.hash(password),
+      passwordHash: await PasswordUtil.hash(password),
     });
 
     await this.userRepository.save(user);

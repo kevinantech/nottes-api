@@ -4,7 +4,7 @@ import { JwtUtil } from '../jwt.util';
 import {
   AppException,
   ValidationException,
-} from '../../../../core/shared/domain/exception';
+} from '../../../../../.outdated/core/_shared/domain/exception';
 import { User } from '../../domain/user';
 import { IUserRepository } from '../../domain/user.repository.interface';
 import { LoginInput } from './login.schema';
@@ -21,7 +21,7 @@ const makeUser = (overrides: Partial<User> = {}): User => ({
   id: 'e1007f1a-9745-4db7-aaed-0011be5eafab',
   name: 'Kevin Gomez',
   email: validInput.email,
-  password_hash: validPasswordHash,
+  passwordHash: validPasswordHash,
   createdAt: new Date(),
   ...overrides,
 });

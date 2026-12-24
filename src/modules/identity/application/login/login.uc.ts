@@ -1,6 +1,6 @@
-import { parseInput } from '../../../../core/shared/application/parse-input';
-import { ErrorCode } from '../../../../core/shared/domain/error-code';
-import { AppException } from '../../../../core/shared/domain/exception';
+import { parseInput } from '../../../../core/application/parse-input';
+import { ErrorCode } from '../../../../core/domain/error-code';
+import { AppException } from '../../../../core/domain/exception';
 import { Inject, Injectable } from '../../../../di';
 import { ISessionIssuer, SESSION_ISSUER_TOKEN } from '../../domain/session';
 
@@ -8,7 +8,7 @@ import {
   IUserRepository,
   USER_REPOSITORY_TOKEN,
 } from '../../domain/user.repository.interface';
-import { PasswordUtil } from '../password.util';
+import { PasswordUtil } from '../shared/password.util';
 import { LoginSchema } from './login.schema';
 
 @Injectable()
@@ -26,7 +26,7 @@ export class Login {
     const user = await this.userRepository.findByEmail(input.email);
     if (
       !user ||
-      !(await PasswordUtil.compare(input.password, user.password_hash))
+      !(await PasswordUtil.compare(input.password, user.passwordHash))
     )
       throw new AppException(ErrorCode.INVALID_CREDENTIALS);
 

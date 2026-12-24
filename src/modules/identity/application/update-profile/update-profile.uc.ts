@@ -1,13 +1,13 @@
-import { parseInput } from '../../../../core/shared/application/parse-input';
-import { ErrorCode } from '../../../../core/shared/domain/error-code';
-import { AppException } from '../../../../core/shared/domain/exception';
+import { parseInput } from '../../../../core/application/parse-input';
+import { ErrorCode } from '../../../../core/domain/error-code';
+import { AppException } from '../../../../core/domain/exception';
 import { Inject, Injectable } from '../../../../di';
 import {
   IUserRepository,
   USER_REPOSITORY_TOKEN,
 } from '../../domain/user.repository.interface';
-import { UserMapper } from '../user.mapper';
-import { UserResponse } from '../user.response';
+import { UserMapper } from '../shared/user.mapper';
+import { UserResponse } from '../shared/user.response';
 import { UpdateProfileSchema } from './update-profile.schema';
 
 @Injectable()
